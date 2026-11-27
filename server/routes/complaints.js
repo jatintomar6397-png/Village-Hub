@@ -3,7 +3,7 @@ const Complaint = require('../models/Complaint');
 const auth = require('../middleware/auth');
 const admin = require('../middleware/admin');
 const { getMongoConnected, JsonStore } = require('../config/db');
-const { supabaseAdmin, isConfigured } = require('../config/supabase');
+const { supabaseAdmin, isConfigured, isAvailable } = require('../config/supabase');
 
 const router = express.Router();
 const complaintStore = new JsonStore('complaints');
@@ -40,7 +40,7 @@ router.post('/', async (req, res) => {
       return res.status(400).json({ success: false, message: 'Name, phone, village, and category are required' });
     }
 
-    if (isConfigured && supabaseAdmin) {
+    if (isConfigured && supabaseAdmin && isAvailable && isAvailable()) {
       const complaintId = generateComplaintId();
       const insertData = {
         complaint_id: complaintId,
@@ -100,7 +100,7 @@ router.post('/', async (req, res) => {
 // GET /api/complaints (authenticated)
 router.get('/', auth, async (req, res) => {
   try {
-    if (isConfigured && supabaseAdmin) {
+    if (isConfigured && supabaseAdmin && isAvailable && isAvailable()) {
       let query = supabaseAdmin.from('complaints').select('*').order('created_at', { ascending: false });
 
       if (req.user.role !== 'admin') {
@@ -149,7 +149,7 @@ router.get('/track/:query', async (req, res) => {
   try {
     const { query } = req.params;
 
-    if (isConfigured && supabaseAdmin) {
+    if (isConfigured && supabaseAdmin && isAvailable && isAvailable()) {
       const { data, error } = await supabaseAdmin
         .from('complaints')
         .select('*')
@@ -194,7 +194,7 @@ router.put('/:id/status', [auth, admin], async (req, res) => {
       return res.status(400).json({ success: false, message: 'Invalid complaint status' });
     }
 
-    if (isConfigured && supabaseAdmin) {
+    if (isConfigured && supabaseAdmin && isAvailable && isAvailable()) {
       // Find and update by UUID or complaint_id
       const { data, error } = await supabaseAdmin
         .from('complaints')

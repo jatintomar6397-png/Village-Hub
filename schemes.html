@@ -9,9 +9,13 @@
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <!-- Tabler Icons Webfont (Pinned) -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.22.0/tabler-icons.min.css">
     <!-- Main Stylesheet with Cache Busting -->
     <link rel="stylesheet" href="styles.css?v=5.0">
+    <!-- Production Theme Overrides -->
+    <link rel="stylesheet" href="theme.css?v=1.0">
     <style>
         svg { max-width: 24px !important; max-height: 24px !important; width: 24px !important; height: 24px !important; flex-shrink: 0 !important; }
         svg.search-icon { width: 20px !important; height: 20px !important; max-width: 20px !important; max-height: 20px !important; }
@@ -72,11 +76,12 @@
             </div>
             <nav class="nav-middle">
                                 <ul class="nav-links">
-                    <li><a href="index.html">Home</a></li>
-                    <li><a href="kisan.html">Kisan Corner</a></li>
-                    <li><a href="schemes.html" class="active">Govt Schemes</a></li>
-                    <li><a href="villages.html">Villages List</a></li>
-                    <li><a href="complaint.html">Register Complaint</a></li>
+                    <li><a href="index.html" data-i18n="nav_home">Home</a></li>
+                    <li><a href="kisan.html" data-i18n="nav_kisan">Kisan Corner</a></li>
+                    <li><a href="schemes.html" class="active" data-i18n="nav_schemes">Govt Schemes</a></li>
+                    <li><a href="documents.html" data-i18n="nav_documents">Document Guide</a></li>
+                    <li><a href="villages.html" data-i18n="nav_villages">Villages List</a></li>
+                    <li><a href="complaint.html" data-i18n="nav_complaint">Register Complaint</a></li>
                 </ul>
             </nav>
             <div class="nav-right">
@@ -85,12 +90,13 @@
                     <span></span>
                     <span></span>
                 </button>
-                <button class="theme-toggle-btn" id="theme-toggle-btn" title="Toggle Light/Dark Theme">
-                    <svg width="20" height="20" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m0 13.5V21m8.966-8.966h-2.25m-13.5 0H3m15.364-6.364l-1.591 1.591M6.561 17.439l-1.591 1.591m12.728 0l-1.591-1.591M6.561 6.561L4.97 4.97M16.5 12a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0z" />
-                    </svg>
+                <button class="theme-toggle-btn" id="theme-toggle-btn" title="Toggle Light/Dark Theme"><svg width="20" height="20" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" /></svg></button>
+                <button class="lang-toggle-btn" id="lang-toggle-btn" title="Change Language / भाषा बदलें" aria-label="Toggle language">
+                    <span class="lang-opt lang-en" data-lang="en">EN</span>
+                    <span class="lang-divider">|</span>
+                    <span class="lang-opt lang-hi" data-lang="hi">हिं</span>
                 </button>
-                <button class="btn btn-secondary nav-login-btn" id="open-auth-modal">Login / Signup</button>
+                <button class="btn btn-secondary nav-login-btn" id="open-auth-modal" data-i18n="nav_login">Login / Signup</button>
             </div>
         </div>
     </header>
@@ -102,22 +108,28 @@
         <div class="sidebar-header">
             <img src="assets/logo.png" alt="Village Hub Logo" class="sidebar-logo-img">
             <span class="brand-name"><span class="brand-village">Village</span> <span class="brand-hub">Hub</span></span>
+            <button class="lang-toggle-btn sidebar-lang-pill" title="भाषा बदलें" aria-label="Toggle language">
+                <span class="lang-opt lang-en" data-lang="en">EN</span>
+                <span class="lang-divider">|</span>
+                <span class="lang-opt lang-hi" data-lang="hi">हिं</span>
+            </button>
             <button class="sidebar-close-btn" aria-label="Close navigation menu" onclick="window.closeSidebarMenu()">&times;</button>
         </div>
         <ul class="sidebar-links">
-            <li><a href="index.html"><span class="sidebar-icon">🏠</span> Home</a></li>
-            <li><a href="kisan.html"><span class="sidebar-icon">🌾</span> Kisan Corner</a></li>
-            <li><a href="education.html"><span class="sidebar-icon">🏫</span> Education & Healthcare</a></li>
-            <li><a href="panchayat-funds.html"><span class="sidebar-icon">💰</span> Panchayat Funds</a></li>
-            <li><a href="register.html"><span class="sidebar-icon">📝</span> Citizen Registration</a></li>
-            <li><a href="complaint.html"><span class="sidebar-icon">📢</span> Register Complaint</a></li>
-            <li><a href="schemes.html" class="active"><span class="sidebar-icon">📜</span> Govt Schemes</a></li>
-            <li><a href="villages.html"><span class="sidebar-icon">🏘️</span> Villages List</a></li>
-            <li><a href="map.html"><span class="sidebar-icon">🗺️</span> Live Village Map</a></li>
-            <li><a href="dashboard.html"><span class="sidebar-icon">📊</span> Progress Dashboard</a></li>
-            <li><a href="admin.html"><span class="sidebar-icon">🔒</span> Admin Management</a></li>
-            <li><a href="benefits.html"><span class="sidebar-icon">🎯</span> Community Benefits</a></li>
-            <li><a href="terms.html"><span class="sidebar-icon">⚖️</span> Terms & Transparency</a></li>
+            <li><a href="index.html"><i class="ti ti-home sidebar-icon"></i> <span data-i18n="sidebar_home">Home</span></a></li>
+            <li><a href="documents.html"><i class="ti ti-file-text sidebar-icon"></i> <span data-i18n="sidebar_documents">Document Guide</span></a></li>
+            <li><a href="kisan.html"><i class="ti ti-plant sidebar-icon"></i> <span data-i18n="sidebar_kisan">Kisan Corner</span></a></li>
+            <li><a href="education.html"><i class="ti ti-school sidebar-icon"></i> <span data-i18n="sidebar_education">Education & Healthcare</span></a></li>
+            <li><a href="panchayat-funds.html"><i class="ti ti-coin sidebar-icon"></i> <span data-i18n="sidebar_funds">Panchayat Funds</span></a></li>
+            <li><a href="register.html"><i class="ti ti-user-plus sidebar-icon"></i> <span data-i18n="sidebar_register">Citizen Registration</span></a></li>
+            <li><a href="complaint.html"><i class="ti ti-message-report sidebar-icon"></i> <span data-i18n="sidebar_complaint">Register Complaint</span></a></li>
+            <li><a href="schemes.html" class="active"><i class="ti ti-certificate sidebar-icon"></i> <span data-i18n="sidebar_schemes">Govt Schemes</span></a></li>
+            <li><a href="villages.html"><i class="ti ti-building-community sidebar-icon"></i> <span data-i18n="sidebar_villages">Villages List</span></a></li>
+            <li><a href="map.html"><i class="ti ti-map-2 sidebar-icon"></i> <span data-i18n="sidebar_map">Live Village Map</span></a></li>
+            <li><a href="dashboard.html"><i class="ti ti-chart-bar sidebar-icon"></i> <span data-i18n="sidebar_dashboard">Progress Dashboard</span></a></li>
+            <li><a href="admin.html"><i class="ti ti-shield-lock sidebar-icon"></i> <span data-i18n="sidebar_admin">Admin Management</span></a></li>
+            <li><a href="benefits.html"><i class="ti ti-award sidebar-icon"></i> <span data-i18n="sidebar_benefits">Community Benefits</span></a></li>
+            <li><a href="terms.html"><i class="ti ti-scale sidebar-icon"></i> <span data-i18n="sidebar_terms">Terms & Transparency</span></a></li>
         </ul>
     </div>
 
@@ -126,10 +138,15 @@
         <section class="page-header">
             <div class="section-container">
                 <div class="breadcrumb">
-                    <a href="index.html">Home</a> &bull; <span>Government Schemes</span>
+                    <a href="index.html" data-i18n="breadcrumb_home">Home</a> &bull; <span data-i18n="schemes_breadcrumb">Government Schemes</span>
                 </div>
-                <h1>Government Schemes & Rural Welfare Finder</h1>
-                <p>Complete official guide to UP State & Central Government rural schemes, eligibility criteria, step-by-step application instructions, required documents, and direct application portals.</p>
+                <h1 data-i18n="schemes_page_title">Government Schemes & Rural Welfare Finder</h1>
+                <p data-i18n="schemes_page_desc">Complete official guide to UP State & Central Government rural schemes, eligibility criteria, step-by-step application instructions, required documents, and direct application portals.</p>
+                <div style="margin-top: 1.25rem;">
+                    <a href="documents.html" class="btn btn-secondary btn-sm" style="display: inline-flex; align-items: center; gap: 0.4rem;">
+                        <span data-i18n="schemes_doc_btn">📄 View Required Document Guide for Schemes →</span>
+                    </a>
+                </div>
             </div>
         </section>
 
@@ -138,41 +155,41 @@
             <div class="section-container">
                 <div class="need-wizard-card">
                     <div style="text-align: center;">
-                        <span class="scheme-badge" style="background: var(--accent-light); color: var(--accent);">SMART SCHEME FINDER</span>
-                        <h2 style="font-family: var(--font-serif); font-size: 1.8rem; margin-top: 0.5rem;">What is Your Current Village Need?</h2>
-                        <p style="color: var(--text-muted); font-size: 0.95rem;">Select your primary requirement below to automatically match and view relevant Government Welfare Schemes:</p>
+                        <span class="scheme-badge" style="background: var(--accent-light); color: var(--accent);" data-i18n="smart_scheme_badge">SMART SCHEME FINDER</span>
+                        <h2 style="font-family: var(--font-serif); font-size: 1.8rem; margin-top: 0.5rem;" data-i18n="wizard_title">What is Your Current Village Need?</h2>
+                        <p style="color: var(--text-muted); font-size: 0.95rem;" data-i18n="wizard_subtitle">Select your primary requirement below to automatically match and view relevant Government Welfare Schemes:</p>
                     </div>
 
                     <div class="need-wizard-grid">
                         <div class="need-select-box" data-need="Water">
-                            <span class="need-select-icon">💧</span>
-                            <strong style="color: var(--text-primary); display: block; font-size: 0.95rem;">Clean Water & Sewage</strong>
-                            <span style="font-size: 0.8rem; color: var(--text-muted);">Tap connections, RO, Ponds</span>
+                            <span class="need-select-icon"><i class="ti ti-droplet" style="font-size:1.6rem; color:var(--accent);"></i></span>
+                            <strong style="color: var(--text-primary); display: block; font-size: 0.95rem;" data-i18n="wizard_water">Clean Water & Sewage</strong>
+                            <span style="font-size: 0.8rem; color: var(--text-muted);" data-i18n="wizard_water_sub">Tap connections, RO, Ponds</span>
                         </div>
                         <div class="need-select-box" data-need="Housing">
-                            <span class="need-select-icon">🏠</span>
-                            <strong style="color: var(--text-primary); display: block; font-size: 0.95rem;">Housing & Toilets</strong>
-                            <span style="font-size: 0.8rem; color: var(--text-muted);">PMAY Pucca House & IHHL</span>
+                            <span class="need-select-icon"><i class="ti ti-home-heart" style="font-size:1.6rem; color:var(--accent);"></i></span>
+                            <strong style="color: var(--text-primary); display: block; font-size: 0.95rem;" data-i18n="wizard_housing">Housing & Toilets</strong>
+                            <span style="font-size: 0.8rem; color: var(--text-muted);" data-i18n="wizard_housing_sub">PMAY Pucca House & IHHL</span>
                         </div>
                         <div class="need-select-box" data-need="Farmers">
-                            <span class="need-select-icon">🌾</span>
-                            <strong style="color: var(--text-primary); display: block; font-size: 0.95rem;">Farmers & Agriculture</strong>
-                            <span style="font-size: 0.8rem; color: var(--text-muted);">₹6k/yr income & Kisan credit</span>
+                            <span class="need-select-icon"><i class="ti ti-plant" style="font-size:1.6rem; color:var(--accent);"></i></span>
+                            <strong style="color: var(--text-primary); display: block; font-size: 0.95rem;" data-i18n="wizard_farmers">Farmers & Agriculture</strong>
+                            <span style="font-size: 0.8rem; color: var(--text-muted);" data-i18n="wizard_farmers_sub">₹6k/yr income & Kisan credit</span>
                         </div>
                         <div class="need-select-box" data-need="Solar">
-                            <span class="need-select-icon">☀️</span>
-                            <strong style="color: var(--text-primary); display: block; font-size: 0.95rem;">Solar & Free Electricity</strong>
-                            <span style="font-size: 0.8rem; color: var(--text-muted);">Rooftop Solar & KUSUM Pumps</span>
+                            <span class="need-select-icon"><i class="ti ti-sun" style="font-size:1.6rem; color:var(--accent);"></i></span>
+                            <strong style="color: var(--text-primary); display: block; font-size: 0.95rem;" data-i18n="wizard_solar">Solar & Free Electricity</strong>
+                            <span style="font-size: 0.8rem; color: var(--text-muted);" data-i18n="wizard_solar_sub">Rooftop Solar & KUSUM Pumps</span>
                         </div>
                         <div class="need-select-box" data-need="Employment">
-                            <span class="need-select-icon">💼</span>
-                            <strong style="color: var(--text-primary); display: block; font-size: 0.95rem;">Jobs & Artisan Loans</strong>
-                            <span style="font-size: 0.8rem; color: var(--text-muted);">MGNREGA 100 days & Vishwakarma</span>
+                            <span class="need-select-icon"><i class="ti ti-briefcase" style="font-size:1.6rem; color:var(--accent);"></i></span>
+                            <strong style="color: var(--text-primary); display: block; font-size: 0.95rem;" data-i18n="wizard_employment">Jobs & Artisan Loans</strong>
+                            <span style="font-size: 0.8rem; color: var(--text-muted);" data-i18n="wizard_employment_sub">MGNREGA 100 days & Vishwakarma</span>
                         </div>
                         <div class="need-select-box" data-need="Health">
-                            <span class="need-select-icon">🩺</span>
-                            <strong style="color: var(--text-primary); display: block; font-size: 0.95rem;">Health & Pension</strong>
-                            <span style="font-size: 0.8rem; color: var(--text-muted);">₹5 Lakh Ayushman card & Pension</span>
+                            <span class="need-select-icon"><i class="ti ti-stethoscope" style="font-size:1.6rem; color:var(--accent);"></i></span>
+                            <strong style="color: var(--text-primary); display: block; font-size: 0.95rem;" data-i18n="wizard_health">Health & Pension</strong>
+                            <span style="font-size: 0.8rem; color: var(--text-muted);" data-i18n="wizard_health_sub">₹5 Lakh Ayushman card & Pension</span>
                         </div>
                     </div>
                 </div>
@@ -184,18 +201,18 @@
                             <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
                             </svg>
-                            <input type="text" id="scheme-search-input" class="search-input" placeholder="Search government schemes by name, keyword (e.g., Awas, Water, Solar, Pension)...">
+                            <input type="text" id="scheme-search-input" class="search-input" placeholder="Search government schemes by name, keyword (e.g., Awas, Water, Solar, Pension)..." data-i18n-placeholder="scheme_search_placeholder">
                         </div>
                     </div>
 
                     <div class="schemes-filter-wrapper">
-                        <button class="scheme-filter-pill active" data-cat="all">All Schemes</button>
-                        <button class="scheme-filter-pill" data-cat="Water">💧 Water & Sanitation</button>
-                        <button class="scheme-filter-pill" data-cat="Housing">🏠 Housing & Infrastructure</button>
-                        <button class="scheme-filter-pill" data-cat="Farmers">🌾 Farmers & Agriculture</button>
-                        <button class="scheme-filter-pill" data-cat="Solar">☀️ Solar & Energy</button>
-                        <button class="scheme-filter-pill" data-cat="Employment">💼 Employment & Artisans</button>
-                        <button class="scheme-filter-pill" data-cat="Health">🩺 Health & Welfare</button>
+                        <button class="scheme-filter-pill active" data-cat="all" data-i18n="filter_all">All Schemes</button>
+                        <button class="scheme-filter-pill" data-cat="Water"><i class="ti ti-droplet"></i> <span data-i18n="filter_water">Water & Sanitation</span></button>
+                        <button class="scheme-filter-pill" data-cat="Housing"><i class="ti ti-home-heart"></i> <span data-i18n="filter_housing">Housing & Infrastructure</span></button>
+                        <button class="scheme-filter-pill" data-cat="Farmers"><i class="ti ti-plant"></i> <span data-i18n="filter_farmers">Farmers & Agriculture</span></button>
+                        <button class="scheme-filter-pill" data-cat="Solar"><i class="ti ti-sun"></i> <span data-i18n="filter_solar">Solar & Energy</span></button>
+                        <button class="scheme-filter-pill" data-cat="Employment"><i class="ti ti-briefcase"></i> <span data-i18n="filter_employment">Employment & Artisans</span></button>
+                        <button class="scheme-filter-pill" data-cat="Health"><i class="ti ti-stethoscope"></i> <span data-i18n="filter_health">Health & Welfare</span></button>
                     </div>
                 </div>
 
@@ -222,6 +239,8 @@
     <!-- Scripts -->
     <script src="config.js"></script>
     <script src="js/api.js"></script>
-    <script src="app.js?v=5.0"></script>
+    <script src="app.js?v=5.1"></script>
+    <script src="lang/hi.js?v=5.1" defer></script>
+    <script src="js/i18n.js?v=5.1" defer></script>
 </body>
 </html>

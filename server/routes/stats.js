@@ -4,7 +4,7 @@ const Village = require('../models/Village');
 const Complaint = require('../models/Complaint');
 const Application = require('../models/Application');
 const { getMongoConnected, JsonStore } = require('../config/db');
-const { supabaseAdmin, isConfigured } = require('../config/supabase');
+const { supabaseAdmin, isConfigured, isAvailable } = require('../config/supabase');
 
 const router = express.Router();
 const userStore = new JsonStore('users');
@@ -16,7 +16,7 @@ const isProduction = process.env.NODE_ENV === 'production';
 // GET /api/stats
 router.get('/', async (req, res) => {
   try {
-    if (isConfigured && supabaseAdmin) {
+    if (isConfigured && supabaseAdmin && isAvailable && isAvailable()) {
       const [villagesRes, complaintsRes, appsRes, profilesRes, completedRes] = await Promise.all([
         supabaseAdmin.from('villages').select('*', { count: 'exact', head: true }),
         supabaseAdmin.from('complaints').select('*', { count: 'exact', head: true }),

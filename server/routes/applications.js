@@ -3,7 +3,7 @@ const Application = require('../models/Application');
 const auth = require('../middleware/auth');
 const admin = require('../middleware/admin');
 const { getMongoConnected, JsonStore } = require('../config/db');
-const { supabaseAdmin, isConfigured } = require('../config/supabase');
+const { supabaseAdmin, isConfigured, isAvailable } = require('../config/supabase');
 
 const router = express.Router();
 const appStore = new JsonStore('applications');
@@ -34,7 +34,7 @@ router.post('/', async (req, res) => {
       return res.status(400).json({ success: false, message: 'Name, email, and village are required' });
     }
 
-    if (isConfigured && supabaseAdmin) {
+    if (isConfigured && supabaseAdmin && isAvailable && isAvailable()) {
       const insertData = {
         name,
         email,
@@ -85,7 +85,7 @@ router.post('/', async (req, res) => {
 // GET /api/applications (admin only)
 router.get('/', [auth, admin], async (req, res) => {
   try {
-    if (isConfigured && supabaseAdmin) {
+    if (isConfigured && supabaseAdmin && isAvailable && isAvailable()) {
       const { data, error } = await supabaseAdmin
         .from('applications')
         .select('*')
@@ -128,7 +128,7 @@ router.put('/:id/status', [auth, admin], async (req, res) => {
       return res.status(400).json({ success: false, message: 'Invalid application status' });
     }
 
-    if (isConfigured && supabaseAdmin) {
+    if (isConfigured && supabaseAdmin && isAvailable && isAvailable()) {
       const { data, error } = await supabaseAdmin
         .from('applications')
         .update({ status })

@@ -1,0 +1,947 @@
+/* ==========================================================================
+   Village Hub - Document Guide (Dastavez Guide) Stylesheet
+   Strict Namespace: All classes prefixed with 'dg-' to avoid collisions
+   Theme: Inherits existing Village Hub design variables (--bg-*, --accent, etc.)
+   ========================================================================== */
+
+/* Page Header & Intro */
+.dg-page-header {
+    padding: 140px 0 40px 0;
+    text-align: center;
+    background: radial-gradient(ellipse at top, rgba(245, 158, 11, 0.1) 0%, transparent 70%);
+    border-bottom: 1px solid var(--glass-border);
+    position: relative;
+}
+
+.dg-breadcrumb {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-bottom: 1rem;
+}
+
+.dg-breadcrumb a {
+    color: var(--accent);
+    text-decoration: none;
+}
+
+.dg-title {
+    font-family: var(--font-serif);
+    font-size: 2.75rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 0.75rem;
+    line-height: 1.2;
+}
+
+.dg-subtitle {
+    font-size: 1.05rem;
+    color: var(--text-secondary);
+    max-width: 720px;
+    margin: 0 auto 1.5rem auto;
+    line-height: 1.6;
+}
+
+.dg-header-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--accent);
+    background: var(--accent-light);
+    border: 1px solid rgba(245, 158, 11, 0.25);
+    padding: 0.35rem 1rem;
+    border-radius: 9999px;
+    margin-bottom: 1rem;
+}
+
+/* Search and Filter Controls */
+.dg-controls-section {
+    padding: 2rem 0 1rem 0;
+}
+
+.dg-controls-card {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: 18px;
+    padding: 1.5rem;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+    margin-bottom: 2rem;
+}
+
+.dg-search-wrapper {
+    position: relative;
+    width: 100%;
+    margin-bottom: 1.25rem;
+}
+
+.dg-search-icon {
+    position: absolute;
+    left: 1.25rem;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 20px;
+    height: 20px;
+    color: var(--text-muted);
+    pointer-events: none;
+}
+
+.dg-search-input {
+    width: 100%;
+    padding: 0.95rem 1.25rem 0.95rem 3.4rem;
+    background: var(--bg-tertiary);
+    border: 1px solid var(--glass-border);
+    border-radius: 14px;
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    outline: none;
+    transition: var(--transition-fast);
+    box-sizing: border-box;
+}
+
+.dg-search-input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-light);
+}
+
+.dg-search-clear {
+    position: absolute;
+    right: 1.25rem;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-size: 1.2rem;
+    cursor: pointer;
+    padding: 0.2rem;
+    display: none;
+}
+
+.dg-search-clear.dg-active {
+    display: block;
+}
+
+/* Category Tabs */
+.dg-category-tabs {
+    display: flex;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.dg-tab-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.55rem 1.15rem;
+    border-radius: 9999px;
+    background: var(--bg-tertiary);
+    border: 1px solid var(--glass-border);
+    color: var(--text-secondary);
+    font-family: var(--font-sans);
+    font-size: 0.88rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: var(--transition-fast);
+    white-space: nowrap;
+}
+
+.dg-tab-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    transform: translateY(-1px);
+}
+
+.dg-tab-btn.dg-active {
+    background: var(--accent);
+    color: #000000;
+    font-weight: 600;
+    border-color: var(--accent);
+    box-shadow: 0 4px 14px var(--accent-glow);
+}
+
+.dg-tab-count {
+    font-size: 0.75rem;
+    padding: 0.15rem 0.45rem;
+    border-radius: 9999px;
+    background: rgba(0, 0, 0, 0.2);
+    color: inherit;
+}
+
+.dg-tab-btn:not(.dg-active) .dg-tab-count {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+/* Results Status Bar */
+.dg-status-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    padding: 0 0.5rem;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+}
+
+.dg-status-count strong {
+    color: var(--text-primary);
+}
+
+/* Document Grid */
+.dg-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 1.75rem;
+    margin-bottom: 4rem;
+}
+
+/* Document Card */
+.dg-card {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: 16px;
+    padding: 1.75rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    transition: var(--transition-normal);
+    position: relative;
+    cursor: pointer;
+}
+
+.dg-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-5px);
+    box-shadow: 0 14px 28px rgba(0, 0, 0, 0.3);
+}
+
+.dg-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 1rem;
+    gap: 0.75rem;
+}
+
+.dg-card-category-badge {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    background: var(--accent-light);
+    border: 1px solid rgba(245, 158, 11, 0.2);
+    padding: 0.25rem 0.75rem;
+    border-radius: 9999px;
+}
+
+.dg-card-helpline {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+}
+
+.dg-card-title-hi {
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 0.25rem;
+    line-height: 1.3;
+}
+
+.dg-card-title-en {
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: var(--accent);
+    margin-bottom: 0.85rem;
+}
+
+.dg-card-about {
+    font-size: 0.92rem;
+    color: var(--text-secondary);
+    line-height: 1.55;
+    margin-bottom: 1.25rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.dg-card-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    background: var(--bg-tertiary);
+    border-radius: 10px;
+    padding: 0.75rem 1rem;
+    margin-bottom: 1.25rem;
+    font-size: 0.82rem;
+}
+
+.dg-card-meta-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.dg-card-meta-label {
+    color: var(--text-muted);
+    font-weight: 500;
+}
+
+.dg-card-meta-value {
+    color: var(--text-primary);
+    font-weight: 600;
+    text-align: right;
+}
+
+.dg-card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid var(--glass-border);
+    padding-top: 1rem;
+    margin-top: auto;
+}
+
+.dg-card-view-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--accent);
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0.3rem 0;
+    transition: var(--transition-fast);
+}
+
+.dg-card:hover .dg-card-view-btn {
+    transform: translateX(4px);
+}
+
+.dg-card-badge-gov {
+    font-size: 0.72rem;
+    color: #10b981;
+    background: rgba(16, 185, 129, 0.12);
+    border: 1px solid rgba(16, 185, 129, 0.25);
+    padding: 0.2rem 0.6rem;
+    border-radius: 9999px;
+    font-weight: 600;
+}
+
+/* Empty State */
+.dg-empty-state {
+    text-align: center;
+    padding: 4rem 1.5rem;
+    background: var(--glass-bg);
+    border: 1px dashed var(--glass-border);
+    border-radius: 16px;
+    grid-column: 1 / -1;
+}
+
+.dg-empty-icon {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+}
+
+.dg-empty-state h3 {
+    font-size: 1.35rem;
+    color: var(--text-primary);
+    margin-bottom: 0.5rem;
+}
+
+.dg-empty-state p {
+    color: var(--text-muted);
+    max-width: 480px;
+    margin: 0 auto 1.5rem auto;
+}
+
+/* ==========================================================================
+   Detail View (Modal / Focus View)
+   ========================================================================== */
+.dg-detail-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.78);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    z-index: 2000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+    overflow-y: auto;
+}
+
+.dg-detail-overlay.dg-active {
+    display: flex;
+}
+
+.dg-detail-container {
+    background: var(--bg-secondary);
+    border: 1px solid var(--glass-border);
+    border-radius: 20px;
+    width: 100%;
+    max-width: 900px;
+    max-height: 90vh;
+    overflow-y: auto;
+    position: relative;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    display: flex;
+    flex-direction: column;
+    animation: dgFadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes dgFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px) scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.dg-detail-header {
+    padding: 2rem 2.25rem 1.5rem 2.25rem;
+    border-bottom: 1px solid var(--glass-border);
+    position: relative;
+    background: var(--glass-bg);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    backdrop-filter: blur(16px);
+}
+
+.dg-detail-close-btn {
+    position: absolute;
+    top: 1.5rem;
+    right: 1.5rem;
+    background: var(--bg-tertiary);
+    border: 1px solid var(--glass-border);
+    color: var(--text-primary);
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    font-size: 1.4rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: var(--transition-fast);
+    line-height: 1;
+}
+
+.dg-detail-close-btn:hover {
+    background: var(--accent);
+    color: #000000;
+    border-color: var(--accent);
+}
+
+.dg-detail-header-top {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.5rem;
+}
+
+.dg-detail-title-hi {
+    font-family: var(--font-serif);
+    font-size: 2.1rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 0.2rem;
+    line-height: 1.25;
+}
+
+.dg-detail-title-en {
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--accent);
+    margin-bottom: 0.85rem;
+}
+
+.dg-detail-about {
+    font-size: 0.98rem;
+    color: var(--text-secondary);
+    line-height: 1.6;
+    max-width: 760px;
+}
+
+/* Detail Content Body */
+.dg-detail-body {
+    padding: 2rem 2.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+}
+
+/* Video Block */
+.dg-video-block {
+    background: var(--bg-tertiary);
+    border: 1px solid var(--glass-border);
+    border-radius: 14px;
+    overflow: hidden;
+}
+
+.dg-video-responsive {
+    position: relative;
+    width: 100%;
+    padding-bottom: 56.25%; /* 16:9 ratio */
+    height: 0;
+}
+
+.dg-video-responsive iframe {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border: none;
+}
+
+.dg-video-placeholder {
+    padding: 2.5rem 1.5rem;
+    text-align: center;
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.05) 0%, rgba(31, 41, 55, 0.5) 100%);
+}
+
+.dg-video-placeholder-icon {
+    font-size: 2.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.dg-video-placeholder h4 {
+    font-size: 1.15rem;
+    color: var(--text-primary);
+    margin-bottom: 0.35rem;
+}
+
+.dg-video-placeholder p {
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    max-width: 500px;
+    margin: 0 auto;
+}
+
+/* Procedure Tabs (Naya Banwayein vs Update) */
+.dg-procedure-box {
+    background: var(--bg-tertiary);
+    border: 1px solid var(--glass-border);
+    border-radius: 16px;
+    padding: 1.5rem;
+}
+
+.dg-procedure-tabs {
+    display: flex;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+    border-bottom: 1px solid var(--glass-border);
+    padding-bottom: 0.75rem;
+}
+
+.dg-proc-tab-btn {
+    flex: 1;
+    padding: 0.85rem 1rem;
+    border-radius: 12px;
+    background: var(--bg-secondary);
+    border: 1px solid var(--glass-border);
+    color: var(--text-secondary);
+    font-family: var(--font-sans);
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition-fast);
+    text-align: center;
+}
+
+.dg-proc-tab-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.dg-proc-tab-btn.dg-active {
+    background: var(--accent);
+    color: #000000;
+    border-color: var(--accent);
+    box-shadow: 0 4px 12px var(--accent-glow);
+}
+
+.dg-steps-list {
+    list-style: none;
+    counter-reset: dg-step-counter;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.dg-step-item {
+    counter-increment: dg-step-counter;
+    position: relative;
+    padding-left: 3rem;
+    font-size: 0.95rem;
+    color: var(--text-secondary);
+    line-height: 1.6;
+}
+
+.dg-step-item::before {
+    content: counter(dg-step-counter);
+    position: absolute;
+    left: 0;
+    top: 0.15rem;
+    width: 2rem;
+    height: 2rem;
+    background: var(--accent-light);
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    color: var(--accent);
+    font-weight: 700;
+    font-size: 0.88rem;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Required Documents Checklist */
+.dg-docs-checklist-box {
+    background: var(--bg-tertiary);
+    border: 1px solid var(--glass-border);
+    border-radius: 16px;
+    padding: 1.5rem;
+}
+
+.dg-section-heading {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.dg-checklist {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 0.75rem;
+}
+
+.dg-checklist-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.65rem;
+    background: var(--bg-secondary);
+    padding: 0.75rem 1rem;
+    border-radius: 10px;
+    border: 1px solid var(--glass-border);
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    line-height: 1.45;
+}
+
+.dg-check-icon {
+    color: #10b981;
+    font-weight: bold;
+    font-size: 1rem;
+    flex-shrink: 0;
+    margin-top: 0.1rem;
+}
+
+/* Fees & Timeline Grid */
+.dg-info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.25rem;
+}
+
+.dg-info-card {
+    background: var(--bg-tertiary);
+    border: 1px solid var(--glass-border);
+    border-radius: 14px;
+    padding: 1.25rem;
+}
+
+.dg-info-card-header {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    margin-bottom: 0.5rem;
+}
+
+.dg-info-card-value {
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    line-height: 1.5;
+}
+
+/* Official Channels Box */
+.dg-channels-box {
+    background: var(--bg-tertiary);
+    border: 1px solid var(--glass-border);
+    border-radius: 16px;
+    padding: 1.5rem;
+}
+
+.dg-links-group {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.25rem;
+}
+
+.dg-gov-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: var(--accent);
+    color: #000000;
+    font-weight: 600;
+    padding: 0.75rem 1.4rem;
+    border-radius: 9999px;
+    text-decoration: none;
+    font-size: 0.9rem;
+    transition: var(--transition-fast);
+}
+
+.dg-gov-btn:hover {
+    background: var(--accent-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px var(--accent-glow);
+}
+
+.dg-contact-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--glass-border);
+}
+
+.dg-contact-item {
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+.dg-contact-item strong {
+    display: block;
+    color: var(--text-primary);
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.25rem;
+}
+
+.dg-contact-item a {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 600;
+}
+
+/* Disclaimer & Footer */
+.dg-disclaimer-box {
+    background: rgba(245, 158, 11, 0.07);
+    border: 1px solid rgba(245, 158, 11, 0.25);
+    border-radius: 12px;
+    padding: 1rem 1.25rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    line-height: 1.5;
+}
+
+.dg-disclaimer-icon {
+    font-size: 1.25rem;
+    flex-shrink: 0;
+}
+
+.dg-detail-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--glass-border);
+}
+
+.dg-updated-date {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+}
+
+.dg-action-buttons {
+    display: flex;
+    gap: 0.65rem;
+    flex-wrap: wrap;
+}
+
+.dg-action-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.55rem 1.1rem;
+    border-radius: 9999px;
+    border: 1px solid var(--glass-border);
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: var(--transition-fast);
+    text-decoration: none;
+}
+
+.dg-action-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    transform: translateY(-1px);
+}
+
+.dg-action-btn-whatsapp {
+    background: #25D366;
+    color: #ffffff !important;
+    border-color: #25D366;
+    font-weight: 600;
+}
+
+.dg-action-btn-whatsapp:hover {
+    background: #20ba5a;
+    border-color: #20ba5a;
+    box-shadow: 0 4px 14px rgba(37, 211, 102, 0.35);
+}
+
+/* ==========================================================================
+   Cross-link Banners (For Kisan & Schemes pages)
+   ========================================================================== */
+.dg-banner-promo {
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.12) 0%, rgba(31, 41, 55, 0.7) 100%);
+    border: 1px solid rgba(245, 158, 11, 0.3);
+    border-radius: 16px;
+    padding: 1.5rem 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1.5rem;
+    margin: 2rem 0;
+}
+
+.dg-banner-promo-text h3 {
+    font-size: 1.25rem;
+    color: var(--text-primary);
+    margin-bottom: 0.35rem;
+}
+
+.dg-banner-promo-text p {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    margin: 0;
+}
+
+/* ==========================================================================
+   Responsive & Print Styles
+   ========================================================================== */
+@media (max-width: 900px) {
+    .dg-title {
+        font-size: 2.2rem;
+    }
+    .dg-detail-header {
+        padding: 1.5rem 1.25rem 1.25rem 1.25rem;
+    }
+    .dg-detail-body {
+        padding: 1.5rem 1.25rem;
+    }
+    .dg-detail-title-hi {
+        font-size: 1.7rem;
+    }
+    .dg-procedure-tabs {
+        flex-direction: column;
+    }
+    .dg-banner-promo {
+        flex-direction: column;
+        text-align: center;
+    }
+}
+
+@media (max-width: 600px) {
+    .dg-page-header {
+        padding: 120px 0 30px 0;
+    }
+    .dg-grid {
+        grid-template-columns: 1fr;
+    }
+    .dg-category-tabs {
+        overflow-x: auto;
+        padding-bottom: 0.5rem;
+        flex-wrap: nowrap;
+        -webkit-overflow-scrolling: touch;
+    }
+    .dg-detail-overlay {
+        padding: 0.5rem;
+    }
+    .dg-detail-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .dg-action-buttons {
+        justify-content: stretch;
+    }
+    .dg-action-btn {
+        flex: 1;
+        justify-content: center;
+    }
+}
+
+/* Print Friendly Rules */
+@media print {
+    body * {
+        visibility: hidden;
+    }
+    .dg-detail-container, .dg-detail-container * {
+        visibility: visible;
+    }
+    .dg-detail-overlay {
+        position: static;
+        background: none;
+        display: block !important;
+        padding: 0;
+    }
+    .dg-detail-container {
+        max-width: 100%;
+        box-shadow: none;
+        border: none;
+    }
+    .dg-detail-close-btn, .dg-action-buttons, .dg-video-block {
+        display: none !important;
+    }
+}
+

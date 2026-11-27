@@ -8,9 +8,13 @@
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <!-- Tabler Icons Webfont (Pinned) -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.22.0/tabler-icons.min.css">
     <!-- Main Style Sheet -->
     <link rel="stylesheet" href="styles.css?v=5.0">
+    <!-- Production Theme Overrides -->
+    <link rel="stylesheet" href="theme.css?v=1.0">
     <script>
         let _sidebarToggleTimer = 0;
         window.toggleSidebarMenu = function(e) {
@@ -67,11 +71,11 @@
             </div>
             <nav class="nav-middle">
                                 <ul class="nav-links">
-                    <li><a href="index.html">Home</a></li>
-                    <li><a href="kisan.html">Kisan Corner</a></li>
-                    <li><a href="schemes.html">Govt Schemes</a></li>
-                    <li><a href="villages.html">Villages List</a></li>
-                    <li><a href="complaint.html">Register Complaint</a></li>
+                    <li><a href="index.html" data-i18n="nav_home">Home</a></li>
+                    <li><a href="kisan.html" data-i18n="nav_kisan">Kisan Corner</a></li>
+                    <li><a href="schemes.html" data-i18n="nav_schemes">Govt Schemes</a></li>
+                    <li><a href="villages.html" data-i18n="nav_villages">Villages List</a></li>
+                    <li><a href="complaint.html" data-i18n="nav_complaint">Register Complaint</a></li>
                 </ul>
             </nav>
             <div class="nav-right">
@@ -80,12 +84,13 @@
                     <span></span>
                     <span></span>
                 </button>
-                <button class="theme-toggle-btn" id="theme-toggle-btn" title="Toggle Light/Dark Theme">
-                    <svg width="20" height="20" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m0 13.5V21m8.966-8.966h-2.25m-13.5 0H3m15.364-6.364l-1.591 1.591M6.561 17.439l-1.591 1.591m12.728 0l-1.591-1.591M6.561 6.561L4.97 4.97M16.5 12a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0z" />
-                    </svg>
+                <button class="theme-toggle-btn" id="theme-toggle-btn" title="Toggle Light/Dark Theme"><svg width="20" height="20" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" /></svg></button>
+                <button class="lang-toggle-btn" id="lang-toggle-btn" title="Change Language / भाषा बदलें" aria-label="Toggle language">
+                    <span class="lang-opt lang-en" data-lang="en">EN</span>
+                    <span class="lang-divider">|</span>
+                    <span class="lang-opt lang-hi" data-lang="hi">हिं</span>
                 </button>
-                <button class="btn btn-secondary nav-login-btn" id="open-auth-modal">Login / Signup</button>
+                <button class="btn btn-secondary nav-login-btn" id="open-auth-modal" data-i18n="nav_login">Login / Signup</button>
             </div>
         </div>
     </header>
@@ -97,22 +102,27 @@
         <div class="sidebar-header">
             <img src="assets/logo.png" alt="Village Hub Logo" class="sidebar-logo-img">
             <span class="brand-name"><span class="brand-village">Village</span> <span class="brand-hub">Hub</span></span>
+            <button class="lang-toggle-btn sidebar-lang-pill" title="भाषा बदलें" aria-label="Toggle language">
+                <span class="lang-opt lang-en" data-lang="en">EN</span>
+                <span class="lang-divider">|</span>
+                <span class="lang-opt lang-hi" data-lang="hi">हिं</span>
+            </button>
             <button class="sidebar-close-btn" aria-label="Close navigation menu" onclick="window.closeSidebarMenu()">&times;</button>
         </div>
         <ul class="sidebar-links">
-            <li><a href="index.html"><span class="sidebar-icon">🏠</span> Home</a></li>
-            <li><a href="kisan.html"><span class="sidebar-icon">🌾</span> Kisan Corner</a></li>
-            <li><a href="education.html"><span class="sidebar-icon">🏫</span> Education & Healthcare</a></li>
-            <li><a href="panchayat-funds.html"><span class="sidebar-icon">💰</span> Panchayat Funds</a></li>
-            <li><a href="register.html"><span class="sidebar-icon">📝</span> Citizen Registration</a></li>
-            <li><a href="complaint.html"><span class="sidebar-icon">📢</span> Register Complaint</a></li>
-            <li><a href="schemes.html"><span class="sidebar-icon">📜</span> Govt Schemes</a></li>
-            <li><a href="villages.html"><span class="sidebar-icon">🏘️</span> Villages List</a></li>
-            <li><a href="map.html"><span class="sidebar-icon">🗺️</span> Live Village Map</a></li>
-            <li><a href="dashboard.html"><span class="sidebar-icon">📊</span> Progress Dashboard</a></li>
-            <li><a href="admin.html" class="active"><span class="sidebar-icon">🔒</span> Admin Management</a></li>
-            <li><a href="benefits.html"><span class="sidebar-icon">🎯</span> Community Benefits</a></li>
-            <li><a href="terms.html"><span class="sidebar-icon">⚖️</span> Terms & Transparency</a></li>
+            <li><a href="index.html"><i class="ti ti-home sidebar-icon"></i> <span data-i18n="sidebar_home">Home</span></a></li>
+            <li><a href="kisan.html"><i class="ti ti-plant sidebar-icon"></i> <span data-i18n="sidebar_kisan">Kisan Corner</span></a></li>
+            <li><a href="education.html"><i class="ti ti-school sidebar-icon"></i> <span data-i18n="sidebar_education">Education & Healthcare</span></a></li>
+            <li><a href="panchayat-funds.html"><i class="ti ti-coin sidebar-icon"></i> <span data-i18n="sidebar_funds">Panchayat Funds</span></a></li>
+            <li><a href="register.html"><i class="ti ti-user-plus sidebar-icon"></i> <span data-i18n="sidebar_register">Citizen Registration</span></a></li>
+            <li><a href="complaint.html"><i class="ti ti-message-report sidebar-icon"></i> <span data-i18n="sidebar_complaint">Register Complaint</span></a></li>
+            <li><a href="schemes.html"><i class="ti ti-certificate sidebar-icon"></i> <span data-i18n="sidebar_schemes">Govt Schemes</span></a></li>
+            <li><a href="villages.html"><i class="ti ti-building-community sidebar-icon"></i> <span data-i18n="sidebar_villages">Villages List</span></a></li>
+            <li><a href="map.html"><i class="ti ti-map-2 sidebar-icon"></i> <span data-i18n="sidebar_map">Live Village Map</span></a></li>
+            <li><a href="dashboard.html"><i class="ti ti-chart-bar sidebar-icon"></i> <span data-i18n="sidebar_dashboard">Progress Dashboard</span></a></li>
+            <li><a href="admin.html" class="active"><i class="ti ti-shield-lock sidebar-icon"></i> <span data-i18n="sidebar_admin">Admin Management</span></a></li>
+            <li><a href="benefits.html"><i class="ti ti-award sidebar-icon"></i> <span data-i18n="sidebar_benefits">Community Benefits</span></a></li>
+            <li><a href="terms.html"><i class="ti ti-scale sidebar-icon"></i> <span data-i18n="sidebar_terms">Terms & Transparency</span></a></li>
         </ul>
     </div>
 
@@ -151,7 +161,7 @@
             <section class="page-header">
                 <div class="section-container">
                     <div class="breadcrumb">
-                        <a href="index.html">Home</a> &bull; <span>Admin Panel</span>
+                        <a href="index.html" data-i18n="breadcrumb_home">Home</a> &bull; <span data-i18n="admin_breadcrumb">Admin Panel</span>
                     </div>
                     <div style="display: flex; justify-content: space-between; align-items: center; max-width: 800px; margin: 0 auto; flex-wrap: wrap; gap: 1rem;">
                         <div>
@@ -200,7 +210,7 @@
                                         </tr>
                                     </thead>
                                     <tbody id="admin-villages-tbody">
-                                        <!-- Rendered dynamically by app.js?v=5.0 -->
+                                        <!-- Rendered dynamically by app.js?v=5.1 -->
                                     </tbody>
                                 </table>
                             </div>
@@ -234,7 +244,7 @@
                                         </tr>
                                     </thead>
                                     <tbody id="admin-complaints-tbody">
-                                        <!-- Rendered dynamically by app.js?v=5.0 -->
+                                        <!-- Rendered dynamically by app.js?v=5.1 -->
                                     </tbody>
                                 </table>
                             </div>
@@ -267,7 +277,7 @@
                                         </tr>
                                     </thead>
                                     <tbody id="admin-apps-tbody">
-                                        <!-- Rendered dynamically by app.js?v=5.0 -->
+                                        <!-- Rendered dynamically by app.js?v=5.1 -->
                                     </tbody>
                                 </table>
                             </div>
@@ -357,6 +367,7 @@
                                             <label>District *</label>
                                             <select id="crop-in-district" required>
                                                 <option value="All Western UP">All Western UP</option>
+                                                <option value="Western UP">Western UP</option>
                                                 <option value="Hapur">Hapur</option>
                                                 <option value="Ghaziabad">Ghaziabad</option>
                                                 <option value="Meerut">Meerut</option>
@@ -442,6 +453,8 @@
                                                 <option value="Ghaziabad">Ghaziabad</option>
                                                 <option value="Meerut">Meerut</option>
                                                 <option value="Bulandshahr">Bulandshahr</option>
+                                                <option value="Aligarh">Aligarh</option>
+                                                <option value="Gautam Buddha Nagar">Gautam Buddha Nagar</option>
                                                 <option value="Noida">Noida</option>
                                                 <option value="Greater Noida">Greater Noida</option>
                                             </select>
@@ -520,6 +533,8 @@
                                                 <option value="Bulandshahr">Bulandshahr</option>
                                                 <option value="Noida">Noida</option>
                                                 <option value="Greater Noida">Greater Noida</option>
+                                                <option value="West Uttar Pradesh (sub-division level; not district-specific)">West Uttar Pradesh (sub-division level)</option>
+                                                <option value="West Uttar Pradesh (NWPZ)">West Uttar Pradesh (NWPZ)</option>
                                             </select>
                                         </div>
                                         <div class="form-group">
@@ -527,8 +542,22 @@
                                             <input type="text" id="weather-in-title" required placeholder="e.g. Rabi Sowing Advisory">
                                         </div>
                                         <div class="form-group">
-                                            <label>Forecast Period</label>
-                                            <input type="text" id="weather-in-period" placeholder="e.g. Oct 16 - Oct 22">
+                                            <label>Forecast / Validity Period</label>
+                                            <input type="text" id="weather-in-period" placeholder="e.g. 2026-11-26 to 2026-11-28">
+                                        </div>
+                                    </div>
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label>Valid From (Optional)</label>
+                                            <input type="date" id="weather-in-validfrom">
+                                        </div>
+                                        <div class="form-group">
+                                            <label>Valid To (Expiry Date)</label>
+                                            <input type="date" id="weather-in-validto">
+                                        </div>
+                                        <div class="form-group">
+                                            <label>Advisory Date</label>
+                                            <input type="date" id="weather-in-date">
                                         </div>
                                     </div>
                                     <div class="form-row">
@@ -605,8 +634,10 @@
                                                 <option value="Ghaziabad">Ghaziabad</option>
                                                 <option value="Meerut">Meerut</option>
                                                 <option value="Bulandshahr">Bulandshahr</option>
+                                                <option value="Aligarh">Aligarh</option>
                                                 <option value="Noida">Noida</option>
                                                 <option value="Greater Noida">Greater Noida</option>
+                                                <option value="Uttar Pradesh (State-level)">Uttar Pradesh (State-level)</option>
                                             </select>
                                         </div>
                                     </div>
@@ -1050,11 +1081,11 @@ Pilkhuwa Rural,Hapur,Pilkhuwa,2025-26,15th Finance Commission,500000,450000,4200
         <div class="footer-container">
             <div class="footer-left">
                 <span class="footer-brand"><img src="assets/logo.png" alt="Village Hub" class="footer-logo-img"> <span class="brand-village">Village</span> <span class="brand-hub">Hub</span></span>
-                <p>&copy; 2026 Village Hub Community Initiative. All rights reserved. UP Panchayati Raj & Rural Development Partner.</p>
+                <p data-i18n-html="footer_rights">&copy; 2026 Village Hub Community Initiative. All rights reserved. UP Panchayati Raj &amp; Rural Development Partner.</p>
             </div>
             <div class="footer-right">
                 <a href="https://jansunwai.up.nic.in/" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" style="font-size:0.8rem; padding:0.5rem 1rem;">
-                    UP Jansunwai Portal 1076
+                    <span data-i18n="footer_up_portal">UP Jansunwai Portal 1076</span>
                 </a>
             </div>
         </div>
@@ -1067,40 +1098,42 @@ Pilkhuwa Rural,Hapur,Pilkhuwa,2025-26,15th Finance Commission,500000,450000,4200
                 <svg width="20" height="20" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" /></svg>
             </button>
             <div class="modal-tabs">
-                <button class="modal-tab active" id="tab-login">Login</button>
-                <button class="modal-tab" id="tab-signup">Signup</button>
+                <button class="modal-tab active" id="tab-login" data-i18n="modal_login">Login</button>
+                <button class="modal-tab" id="tab-signup" data-i18n="modal_signup">Signup</button>
             </div>
             <form id="login-form" class="modal-form active">
                 <div class="form-group">
-                    <label for="login-email">Email Address</label>
-                    <input type="email" id="login-email" required placeholder="your.email@example.com">
+                    <label for="login-email" data-i18n="label_email">Email Address</label>
+                    <input type="email" id="login-email" required placeholder="your.email@example.com" data-i18n-placeholder="placeholder_email">
                 </div>
                 <div class="form-group">
-                    <label for="login-password">Password</label>
-                    <input type="password" id="login-password" required placeholder="••••••••">
+                    <label for="login-password" data-i18n="label_password">Password</label>
+                    <input type="password" id="login-password" required placeholder="••••••••" data-i18n-placeholder="placeholder_password">
                 </div>
-                <button type="submit" class="btn btn-primary btn-block">Log In to Village Hub</button>
+                <button type="submit" class="btn btn-primary btn-block" data-i18n="btn_login">Log In to Village Hub</button>
             </form>
             <form id="signup-form" class="modal-form">
                 <div class="form-group">
-                    <label for="signup-name">Full Name</label>
-                    <input type="text" id="signup-name" required placeholder="Rahul Sharma">
+                    <label for="signup-name" data-i18n="label_fullname">Full Name</label>
+                    <input type="text" id="signup-name" required placeholder="Rahul Sharma" data-i18n-placeholder="placeholder_name">
                 </div>
                 <div class="form-group">
-                    <label for="signup-email">Email Address</label>
-                    <input type="email" id="signup-email" required placeholder="your.email@example.com">
+                    <label for="signup-email" data-i18n="label_email">Email Address</label>
+                    <input type="email" id="signup-email" required placeholder="your.email@example.com" data-i18n-placeholder="placeholder_email">
                 </div>
                 <div class="form-group">
-                    <label for="signup-password">Password</label>
-                    <input type="password" id="signup-password" required placeholder="Min 8 characters">
+                    <label for="signup-password" data-i18n="label_password">Password</label>
+                    <input type="password" id="signup-password" required placeholder="Min 8 characters" data-i18n-placeholder="placeholder_min8">
                 </div>
-                <button type="submit" class="btn btn-primary btn-block">Create Account</button>
+                <button type="submit" class="btn btn-primary btn-block" data-i18n="btn_create_account">Create Account</button>
             </form>
         </div>
     </div>
 
     <script src="config.js"></script>
     <script src="js/api.js"></script>
-    <script src="app.js?v=5.0"></script>
+    <script src="app.js?v=5.1"></script>
+    <script src="lang/hi.js?v=5.1" defer></script>
+    <script src="js/i18n.js?v=5.1" defer></script>
 </body>
 </html>

@@ -5,7 +5,7 @@
 const express = require('express');
 const auth = require('../middleware/auth');
 const admin = require('../middleware/admin');
-const { supabaseAdmin, isConfigured } = require('../config/supabase');
+const { supabaseAdmin, isConfigured, isAvailable } = require('../config/supabase');
 const { JsonStore } = require('../config/db');
 
 const router = express.Router();
@@ -28,7 +28,7 @@ const isSchemaError = (err) => err && (err.code === 'PGRST205' || (err.message &
 // GET /api/panchayat-funds — list all with filters
 router.get('/', async (req, res) => {
     try {
-        if (isConfigured && supabaseAdmin) {
+        if (isConfigured && supabaseAdmin && isAvailable && isAvailable()) {
             let query = supabaseAdmin.from('panchayat_funds').select('*');
             if (req.query.district) query = query.eq('district', req.query.district);
             if (req.query.block_name) query = query.eq('block_name', req.query.block_name);
@@ -66,7 +66,7 @@ router.get('/', async (req, res) => {
 router.get('/:id', async (req, res) => {
     try {
         const { id } = req.params;
-        if (isConfigured && supabaseAdmin) {
+        if (isConfigured && supabaseAdmin && isAvailable && isAvailable()) {
             const { data, error } = await supabaseAdmin.from('panchayat_funds').select('*').eq('id', id).maybeSingle();
             if (!error) {
                 if (!data) return res.status(404).json({ success: false, message: 'Record not found' });
@@ -87,7 +87,7 @@ router.post('/', [auth, admin], async (req, res) => {
         const record = pickFields(req.body);
         if (req.user) record.updated_by = req.user.email || req.user.id;
 
-        if (isConfigured && supabaseAdmin) {
+        if (isConfigured && supabaseAdmin && isAvailable && isAvailable()) {
             const { data, error } = await supabaseAdmin.from('panchayat_funds').insert(record).select().single();
             if (!error) {
                 return res.status(201).json({ success: true, data });
@@ -113,7 +113,7 @@ router.post('/import', [auth, admin], async (req, res) => {
             return rec;
         });
 
-        if (isConfigured && supabaseAdmin) {
+        if (isConfigured && supabaseAdmin && isAvailable && isAvailable()) {
             const { data, error } = await supabaseAdmin.from('panchayat_funds').insert(sanitized).select();
             if (!error) {
                 return res.status(200).json({ success: true, data, imported: (data || []).length });
@@ -137,7 +137,7 @@ router.put('/:id', [auth, admin], async (req, res) => {
         record.is_admin_edited = true;
         if (req.user) record.updated_by = req.user.email || req.user.id;
 
-        if (isConfigured && supabaseAdmin) {
+        if (isConfigured && supabaseAdmin && isAvailable && isAvailable()) {
             const { data, error } = await supabaseAdmin.from('panchayat_funds').update(record).eq('id', id).select().maybeSingle();
             if (!error) {
                 if (!data) return res.status(404).json({ success: false, message: 'Record not found' });
@@ -156,7 +156,7 @@ router.put('/:id', [auth, admin], async (req, res) => {
 router.delete('/:id', [auth, admin], async (req, res) => {
     try {
         const { id } = req.params;
-        if (isConfigured && supabaseAdmin) {
+        if (isConfigured && supabaseAdmin && isAvailable && isAvailable()) {
             const { data, error } = await supabaseAdmin.from('panchayat_funds').delete().eq('id', id).select();
             if (!error) {
                 if (!data || data.length === 0) return res.status(404).json({ success: false, message: 'Record not found' });
@@ -175,7 +175,7 @@ router.delete('/:id', [auth, admin], async (req, res) => {
 router.get('/export/csv', [auth, admin], async (req, res) => {
     try {
         let records = [];
-        if (isConfigured && supabaseAdmin) {
+        if (isConfigured && supabaseAdmin && isAvailable && isAvailable()) {
             let query = supabaseAdmin.from('panchayat_funds').select('*');
             if (req.query.district) query = query.eq('district', req.query.district);
             if (req.query.financial_year) query = query.eq('financial_year', req.query.financial_year);

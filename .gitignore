@@ -15,6 +15,10 @@ web_modules/
 server/data_backup/
 server/data/*.json
 !server/data/villages.json
+!server/data/crop_calendar.json
+!server/data/mandi_prices.json
+!server/data/weather_advisories.json
+!server/data/crop_production_stats.json
 report_temp.html
 
 # Logs & Diagnostics

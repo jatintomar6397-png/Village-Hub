@@ -5,7 +5,7 @@
 const express = require('express');
 const auth = require('../middleware/auth');
 const admin = require('../middleware/admin');
-const { supabaseAdmin, isConfigured } = require('../config/supabase');
+const { supabaseAdmin, isConfigured, isAvailable } = require('../config/supabase');
 const { JsonStore } = require('../config/db');
 
 const router = express.Router();
@@ -16,7 +16,7 @@ const isSchemaError = (err) => err && (err.code === 'PGRST205' || (err.message &
 // GET /api/settings — get all site settings (public)
 router.get('/', async (req, res) => {
     try {
-        if (isConfigured && supabaseAdmin) {
+        if (isConfigured && supabaseAdmin && isAvailable && isAvailable()) {
             const { data, error } = await supabaseAdmin.from('site_settings').select('setting_key, setting_value');
             if (!error) {
                 const settings = {};
@@ -51,7 +51,7 @@ router.put('/:key', [auth, admin], async (req, res) => {
             updated_by: req.user.email || req.user.id
         };
 
-        if (isConfigured && supabaseAdmin) {
+        if (isConfigured && supabaseAdmin && isAvailable && isAvailable()) {
             const { data, error } = await supabaseAdmin
                 .from('site_settings')
                 .update({ setting_value: value, updated_by: updateData.updated_by })

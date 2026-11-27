@@ -29,6 +29,34 @@ document.addEventListener('DOMContentLoaded', () => {
             .replace(/'/g, '&#039;');
     };
 
+    const getTodayIST = () => {
+        try {
+            return new Intl.DateTimeFormat('en-CA', {
+                timeZone: 'Asia/Kolkata',
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit'
+            }).format(new Date());
+        } catch (_) {
+            return new Date().toISOString().split('T')[0];
+        }
+    };
+
+    const getWeatherExpiry = (w) => {
+        let validTo = w.valid_to || '';
+        if (!validTo && w.forecast_period) {
+            const dates = String(w.forecast_period).match(/\d{4}-\d{2}-\d{2}/g);
+            if (dates && dates.length > 0) validTo = dates[dates.length - 1];
+        }
+        const today = getTodayIST();
+        const isExpired = Boolean(
+            w.is_expired === true ||
+            w.status === 'expired' ||
+            (validTo && /^\d{4}-\d{2}-\d{2}$/.test(validTo) && validTo < today)
+        );
+        return { validTo, isExpired };
+    };
+
     // -------------------------------------------------------------------------
     // 1. KISAN CORNER CONTROLLER (kisan.html)
     // -------------------------------------------------------------------------
@@ -54,14 +82,57 @@ document.addEventListener('DOMContentLoaded', () => {
         const cropSeasonFilter = document.getElementById('crop-filter-season');
         const cropContent = document.getElementById('crop-calendar-content');
 
+        const isRegionalCoverage = (district) => {
+            const d = String(district || '').trim().toLowerCase();
+            return d === 'all western up' || d === 'western up' || d.includes('west uttar pradesh');
+        };
+
+        const hasReliableCropSource = (crop) => {
+            const hasSource = Boolean(crop.source && String(crop.source).trim());
+            const hasUrl = Boolean(crop.source_url && /^https?:\/\//i.test(String(crop.source_url).trim()));
+            return Boolean(crop.is_verified && hasSource && hasUrl);
+        };
+
+        const parseCropAdvisory = (rawAdvisory) => {
+            const raw = String(rawAdvisory || '').trim();
+            if (!raw) return { text: '', extraLinks: [] };
+
+            const extraLinks = [];
+            const cleanedLines = [];
+            raw.split(/\r?\n/).forEach(line => {
+                const trimmed = line.trim();
+                if (!trimmed) return;
+                if (/^(Additional source|Harvest reference):/i.test(trimmed)) {
+                    trimmed.split('|').forEach(part => {
+                        const match = part.trim().match(/^(Additional source|Harvest reference)\s*:\s*(https?:\/\/\S+)/i);
+                        if (match) {
+                            const label = /harvest/i.test(match[1]) ? 'Harvest Data' : 'Additional Reference';
+                            extraLinks.push({ label, url: match[2] });
+                        }
+                    });
+                } else {
+                    cleanedLines.push(trimmed);
+                }
+            });
+
+            return {
+                text: cleanedLines.join(' ').trim(),
+                extraLinks
+            };
+        };
+
+        const isIndicativeText = (val) => /\b(indicative|varies|depends|not a district|variety-specific|not a guaranteed)\b/i.test(String(val || ''));
+
         const loadCropCalendar = async () => {
             if (!cropContent) return;
             const params = {};
-            if (cropDistrictFilter && cropDistrictFilter.value) params.district = cropDistrictFilter.value;
-            if (cropSeasonFilter && cropSeasonFilter.value) params.season = cropSeasonFilter.value;
+            const selectedDistrict = cropDistrictFilter ? cropDistrictFilter.value : '';
+            const selectedSeason = cropSeasonFilter ? cropSeasonFilter.value : '';
+            if (selectedDistrict) params.district = selectedDistrict;
+            if (selectedSeason) params.season = selectedSeason;
 
             try {
-                cropContent.innerHTML = '<p style="text-align:center; padding:2rem; color:var(--text-muted);">Loading verified crop calendar...</p>';
+                cropContent.innerHTML = '<p class="crop-cal-loading">Loading verified crop calendar...</p>';
                 const res = await API.getCropCalendar(params);
                 const records = res.data || [];
 
@@ -70,8 +141,8 @@ document.addEventListener('DOMContentLoaded', () => {
                         <div class="module-empty-state">
                             <div class="empty-icon">🌱</div>
                             <h3>Seasonal Crop Calendar</h3>
-                            <p>No crop records found for the selected filter. Data will appear here once verified records are added by administrators.</p>
-                            <p class="geo-disclaimer">Regional crops for Western UP: Wheat, Paddy, Sugarcane, Mustard, Potato.</p>
+                            <p>No crop records found for the selected filter. Try selecting <strong>All Districts</strong> or <strong>All Seasons</strong>.</p>
+                            <p class="geo-disclaimer">Regional crops for Western UP: Wheat, Rapeseed–Mustard, Potato, Sugarcane.</p>
                             <div style="margin-top:1.25rem;">
                                 <a href="https://upagriculture.com/" target="_blank" rel="noopener noreferrer" class="btn btn-outline">Official UP Agriculture Dept &rarr;</a>
                             </div>
@@ -80,35 +151,115 @@ document.addEventListener('DOMContentLoaded', () => {
                     return;
                 }
 
+                const hasRegionalInResults = records.some(c => isRegionalCoverage(c.district));
+                const districtBanner = (selectedDistrict && !isRegionalCoverage(selectedDistrict) && hasRegionalInResults)
+                    ? `<div class="crop-cal-scope-banner" role="note">
+                        Showing regional Western UP advisories applicable to <strong>${escapeHTML(selectedDistrict)}</strong>. Regional guidance is <strong>not district-specific yield or date data</strong>; confirm local schedules with your district KVK.
+                       </div>`
+                    : (hasRegionalInResults
+                        ? `<div class="crop-cal-scope-banner" role="note">
+                            Showing <strong>${records.length}</strong> crop calendar ${records.length === 1 ? 'record' : 'records'}. Regional Western UP entries cover all Western UP districts and distinguish <strong>indicative</strong> ranges from official bulletin dates.
+                           </div>`
+                        : '');
+
                 cropContent.innerHTML = `
-                    <div class="timeline-grid">
-                        ${records.map(crop => `
-                            <div class="crop-card">
-                                <div>
-                                    <div class="card-top">
-                                        <div>
-                                            <h3 class="card-title">${escapeHTML(crop.crop_name)}</h3>
-                                            <span style="font-size:0.85rem; color:var(--accent); font-weight:600;">${escapeHTML(crop.crop_season || 'All Season')}</span>
+                    ${districtBanner}
+                    <div class="crop-calendar-grid">
+                        ${records.map((crop, idx) => {
+                            const verified = hasReliableCropSource(crop);
+                            const regional = isRegionalCoverage(crop.district);
+                            const { text: advisoryText, extraLinks } = parseCropAdvisory(crop.advisory);
+                            const advId = `crop-adv-${idx}`;
+                            const needsToggle = advisoryText.length > 135;
+
+                            const hasYield = Boolean(crop.estimated_yield && String(crop.estimated_yield).trim());
+                            const harvestIndicative = isIndicativeText(crop.harvesting_period);
+                            const yieldIndicative = !hasYield || isIndicativeText(crop.estimated_yield);
+
+                            const links = [];
+                            if (crop.source_url && /^https?:\/\//i.test(String(crop.source_url).trim())) {
+                                links.push({ label: 'Official Source', url: String(crop.source_url).trim() });
+                            }
+                            extraLinks.forEach(l => {
+                                if (!links.some(existing => existing.url === l.url)) links.push(l);
+                            });
+
+                            return `
+                            <article class="crop-calendar-card">
+                                <header class="crop-cal-card-head">
+                                    <div class="crop-cal-title-block">
+                                        <span class="crop-cal-eyebrow">Crop Name</span>
+                                        <h3 class="crop-cal-title">${escapeHTML(crop.crop_name)}</h3>
+                                        <div class="crop-cal-season-row">
+                                            <span class="crop-cal-season-label">Season:</span>
+                                            <span class="crop-cal-season-pill">${escapeHTML(crop.crop_season || 'All Seasons')}</span>
                                         </div>
-                                        <span class="card-badge ${crop.is_verified ? 'badge-verified' : 'badge-unverified'}">
-                                            ${crop.is_verified ? '✓ Verified' : 'Unverified'}
-                                        </span>
                                     </div>
-                                    <div class="card-meta-list">
-                                        <div class="meta-item"><span>District:</span><strong>${escapeHTML(crop.district || 'Western UP')}</strong></div>
-                                        <div class="meta-item"><span>Sowing Period:</span><strong>${escapeHTML(crop.sowing_period || '—')}</strong></div>
-                                        <div class="meta-item"><span>Harvesting:</span><strong>${escapeHTML(crop.harvesting_period || '—')}</strong></div>
-                                        ${crop.recommended_varieties ? `<div class="meta-item"><span>Varieties:</span><strong>${escapeHTML(crop.recommended_varieties)}</strong></div>` : ''}
-                                        ${crop.estimated_yield ? `<div class="meta-item"><span>Est. Yield:</span><strong>${escapeHTML(crop.estimated_yield)}</strong></div>` : ''}
-                                        ${crop.advisory ? `<div style="margin-top:0.5rem; font-size:0.85rem; color:var(--text-secondary); background:rgba(255,255,255,0.03); padding:0.6rem; border-radius:6px; border-left:3px solid var(--accent);"><strong style="color:var(--text-primary);">Advisory:</strong> ${escapeHTML(crop.advisory)}</div>` : ''}
+                                    <span class="card-badge ${verified ? 'badge-verified' : 'badge-unverified'}" title="${verified ? 'Sourced from verified agricultural publication' : 'Indicative or awaiting source verification'}">
+                                        ${verified ? '✓ VERIFIED' : 'Indicative'}
+                                    </span>
+                                </header>
+
+                                <dl class="crop-cal-rows">
+                                    <div class="crop-cal-row">
+                                        <dt>District</dt>
+                                        <dd>
+                                            <span>${escapeHTML(crop.district || 'All Western UP')}</span>
+                                            <span class="crop-cal-tag ${regional ? 'crop-cal-tag-regional' : 'crop-cal-tag-district'}">
+                                                ${regional ? 'Regional (Not District-Specific)' : 'District-Specific'}
+                                            </span>
+                                        </dd>
                                     </div>
-                                </div>
-                                <div class="card-footer-info">
-                                    <span>Source: ${escapeHTML(crop.source || 'ICAR/UP Ag')}</span>
-                                    ${crop.source_url ? `<a href="${escapeHTML(crop.source_url)}" target="_blank" rel="noopener noreferrer" style="color:var(--accent); font-weight:600;">Official Source &rarr;</a>` : ''}
-                                </div>
-                            </div>
-                        `).join('')}
+                                    <div class="crop-cal-row">
+                                        <dt>Sowing Period</dt>
+                                        <dd>${escapeHTML(crop.sowing_period || 'Not specified')}</dd>
+                                    </div>
+                                    <div class="crop-cal-row">
+                                        <dt>Harvesting Period</dt>
+                                        <dd>
+                                            <span>${escapeHTML(crop.harvesting_period || 'Not specified')}</span>
+                                            ${harvestIndicative ? '<span class="crop-cal-tag crop-cal-tag-indicative">Indicative Range</span>' : ''}
+                                        </dd>
+                                    </div>
+                                    <div class="crop-cal-row">
+                                        <dt>Recommended Varieties</dt>
+                                        <dd>${escapeHTML(crop.recommended_varieties || 'Not specified — confirm with local KVK')}</dd>
+                                    </div>
+                                    <div class="crop-cal-row">
+                                        <dt>Estimated Yield</dt>
+                                        <dd>
+                                            <span class="${hasYield ? '' : 'crop-cal-empty-val'}">${hasYield ? escapeHTML(crop.estimated_yield) : 'Not published in bulletin (not a district average)'}</span>
+                                            ${yieldIndicative ? `<span class="crop-cal-tag crop-cal-tag-indicative">${hasYield ? 'Indicative / Varietal' : 'Not Reported'}</span>` : ''}
+                                        </dd>
+                                    </div>
+                                </dl>
+
+                                <section class="crop-cal-advisory" aria-label="Agricultural Advisory">
+                                    <div class="crop-cal-advisory-head">
+                                        <span class="crop-cal-advisory-label">Agricultural Advisory</span>
+                                        <span class="crop-cal-tag ${verified ? 'crop-cal-tag-official' : 'crop-cal-tag-indicative'}">${verified ? 'Official Advisory' : 'Indicative Note'}</span>
+                                    </div>
+                                    ${advisoryText
+                                        ? `<p class="crop-cal-advisory-text ${needsToggle ? 'is-clamped' : ''}" id="${advId}">${escapeHTML(advisoryText)}</p>
+                                           ${needsToggle ? `<button type="button" class="crop-cal-read-more" data-target="${advId}" aria-expanded="false">Read More</button>` : ''}`
+                                        : '<p class="crop-cal-advisory-text crop-cal-empty-val">No specific advisory published. Confirm local recommendations with your nearest KVK.</p>'
+                                    }
+                                </section>
+
+                                <footer class="crop-cal-footer">
+                                    <div class="crop-cal-source-name">
+                                        <strong>Source:</strong>
+                                        <span>${escapeHTML(crop.source || 'Source not specified')}</span>
+                                    </div>
+                                    ${links.length > 0 ? `
+                                        <div class="crop-cal-source-links">
+                                            ${links.map(l => `<a href="${escapeHTML(l.url)}" target="_blank" rel="noopener noreferrer" class="crop-cal-source-link">${escapeHTML(l.label)} &rarr;</a>`).join('')}
+                                        </div>
+                                    ` : ''}
+                                </footer>
+                            </article>
+                            `;
+                        }).join('')}
                     </div>
                 `;
             } catch (err) {
@@ -117,12 +268,27 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         };
 
+        if (cropContent) {
+            cropContent.addEventListener('click', (e) => {
+                const btn = e.target.closest('.crop-cal-read-more');
+                if (!btn) return;
+                const targetId = btn.getAttribute('data-target');
+                const textEl = targetId ? document.getElementById(targetId) : null;
+                if (!textEl) return;
+                const isExpanded = btn.getAttribute('aria-expanded') === 'true';
+                textEl.classList.toggle('is-clamped', isExpanded);
+                btn.setAttribute('aria-expanded', isExpanded ? 'false' : 'true');
+                btn.textContent = isExpanded ? 'Read More' : 'Read Less';
+            });
+        }
+
         if (cropDistrictFilter) cropDistrictFilter.addEventListener('change', loadCropCalendar);
         if (cropSeasonFilter) cropSeasonFilter.addEventListener('change', loadCropCalendar);
         loadCropCalendar();
 
         // Tab 2: Mandi Prices
         const mandiDistrictFilter = document.getElementById('mandi-filter-district');
+        const mandiCommodityFilter = document.getElementById('mandi-filter-commodity');
         const mandiSearch = document.getElementById('mandi-search');
         const mandiContent = document.getElementById('mandi-prices-content');
 
@@ -130,7 +296,8 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!mandiContent) return;
             const params = {};
             if (mandiDistrictFilter && mandiDistrictFilter.value) params.district = mandiDistrictFilter.value;
-            if (mandiSearch && mandiSearch.value) params.commodity = mandiSearch.value;
+            if (mandiCommodityFilter && mandiCommodityFilter.value) params.commodity = mandiCommodityFilter.value;
+            else if (mandiSearch && mandiSearch.value) params.commodity = mandiSearch.value;
 
             try {
                 mandiContent.innerHTML = '<p style="text-align:center; padding:2rem; color:var(--text-muted);">Loading verified mandi prices...</p>';
@@ -152,34 +319,50 @@ document.addEventListener('DOMContentLoaded', () => {
                     return;
                 }
 
+                const todayIST = getTodayIST();
                 mandiContent.innerHTML = `
+                    <p class="geo-disclaimer" style="margin-top:0; margin-bottom:1rem;">
+                        Each rate shows its exact <strong>AGMARKNET Arrival Date</strong>. Prior-day entries reflect historical arrivals, not current live rates.
+                    </p>
                     <div class="price-grid">
-                        ${records.map(p => `
+                        ${records.map(p => {
+                            const arrivalDate = p.price_date || '';
+                            const isTrueLiveToday = p.data_type === 'live' && arrivalDate === todayIST;
+                            const isOlderThanToday = Boolean(arrivalDate && arrivalDate < todayIST);
+                            const badgeLabel = isTrueLiveToday
+                                ? `● Live (${escapeHTML(arrivalDate)})`
+                                : (isOlderThanToday
+                                    ? `Arrival: ${escapeHTML(arrivalDate)} (Past)`
+                                    : (arrivalDate ? `Arrival: ${escapeHTML(arrivalDate)}` : 'Dated Import'));
+                            const badgeClass = isTrueLiveToday ? 'badge-verified' : (isOlderThanToday ? 'badge-unverified' : 'badge-type');
+
+                            return `
                             <div class="price-card">
                                 <div class="card-top">
                                     <div>
                                         <h3 class="card-title">${escapeHTML(p.commodity)}</h3>
                                         <span style="font-size:0.82rem; color:var(--text-muted);">${escapeHTML(p.mandi_name)} (${escapeHTML(p.district)})</span>
                                     </div>
-                                    <span class="card-badge ${p.data_type === 'live' ? 'badge-verified' : 'badge-type'}">
-                                        ${p.data_type === 'live' ? '● Live' : 'Historical'}
+                                    <span class="card-badge ${badgeClass}">
+                                        ${badgeLabel}
                                     </span>
                                 </div>
                                 <div class="price-highlight">
-                                    ${p.modal_price ? `₹${p.modal_price}` : '—'}
-                                    <span style="font-size:0.85rem; font-weight:normal; color:var(--text-muted);">${escapeHTML(p.price_unit || '₹/Quintal')}</span>
+                                    ${p.modal_price !== null && p.modal_price !== undefined ? `₹${escapeHTML(p.modal_price)}` : '—'}
+                                    <span style="font-size:0.85rem; font-weight:normal; color:var(--text-muted);">${escapeHTML(p.price_unit || 'INR/quintal')}</span>
                                 </div>
                                 <div class="card-meta-list" style="margin-top:0.5rem;">
                                     <div class="meta-item"><span>Variety:</span><strong>${escapeHTML(p.variety || 'Standard')}</strong></div>
-                                    <div class="meta-item"><span>Min / Max:</span><strong>${p.min_price ? '₹' + p.min_price : '—'} / ${p.max_price ? '₹' + p.max_price : '—'}</strong></div>
-                                    <div class="meta-item"><span>Price Date:</span><strong>${escapeHTML(p.price_date || '—')}</strong></div>
+                                    <div class="meta-item"><span>Min / Max:</span><strong>${p.min_price !== null && p.min_price !== undefined ? '₹' + escapeHTML(p.min_price) : '—'} / ${p.max_price !== null && p.max_price !== undefined ? '₹' + escapeHTML(p.max_price) : '—'}</strong></div>
+                                    <div class="meta-item"><span>Arrival Date:</span><strong>${escapeHTML(arrivalDate || '—')}</strong></div>
                                 </div>
                                 <div class="card-footer-info">
                                     <span>Source: ${escapeHTML(p.source || 'AGMARKNET')}</span>
-                                    ${p.source_url ? `<a href="${escapeHTML(p.source_url)}" target="_blank" rel="noopener noreferrer" style="color:var(--accent);">AGMARKNET &rarr;</a>` : ''}
+                                    ${p.source_url ? `<a href="${escapeHTML(p.source_url)}" target="_blank" rel="noopener noreferrer" style="color:var(--accent);">Source &rarr;</a>` : ''}
                                 </div>
                             </div>
-                        `).join('')}
+                        `;
+                        }).join('')}
                     </div>
                 `;
             } catch (err) {
@@ -189,6 +372,7 @@ document.addEventListener('DOMContentLoaded', () => {
         };
 
         if (mandiDistrictFilter) mandiDistrictFilter.addEventListener('change', loadMandiPrices);
+        if (mandiCommodityFilter) mandiCommodityFilter.addEventListener('change', loadMandiPrices);
         if (mandiSearch) {
             let timeout = null;
             mandiSearch.addEventListener('input', () => {
@@ -200,7 +384,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Tab 3: Weather Advisories
         const weatherDistrictFilter = document.getElementById('weather-filter-district');
-        const weatherContent = document.getElementById('weather-advisory-content');
+        const weatherContent = document.getElementById('weather-content') || document.getElementById('weather-advisory-content');
 
         const loadWeather = async () => {
             if (!weatherContent) return;
@@ -211,13 +395,15 @@ document.addEventListener('DOMContentLoaded', () => {
                 weatherContent.innerHTML = '<p style="text-align:center; padding:2rem; color:var(--text-muted);">Loading weather advisories...</p>';
                 const res = await API.getWeatherAdvisories(params);
                 const records = res.data || [];
+                const activeRecords = records.filter(w => !getWeatherExpiry(w).isExpired);
+                const expiredCount = records.length - activeRecords.length;
 
-                if (records.length === 0) {
+                if (activeRecords.length === 0) {
                     weatherContent.innerHTML = `
                         <div class="module-empty-state">
                             <div class="empty-icon">🌦️</div>
                             <h3>Agricultural Weather Advisories</h3>
-                            <p>No weather advisories published for this district currently. Real-time agricultural weather forecasts and rainfall observations are provided directly by IMD.</p>
+                            <p>No active weather advisories published for this selection currently.${expiredCount > 0 ? ` (${expiredCount} past-validity advisory expired and hidden from active alerts.)` : ''} Real-time forecasts are provided directly by IMD.</p>
                             <p class="geo-disclaimer">Official Source: India Meteorological Department (IMD Mausam).</p>
                             <div style="margin-top:1.25rem;">
                                 <a href="https://mausam.imd.gov.in/" target="_blank" rel="noopener noreferrer" class="btn btn-outline">Open IMD Mausam Official Portal &rarr;</a>
@@ -229,7 +415,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 weatherContent.innerHTML = `
                     <div class="timeline-grid">
-                        ${records.map(w => `
+                        ${activeRecords.map(w => {
+                            const { validTo } = getWeatherExpiry(w);
+                            const periodLabel = w.forecast_period || (w.valid_from && validTo ? `${w.valid_from} to ${validTo}` : validTo);
+                            return `
                             <div class="crop-card">
                                 <div>
                                     <div class="card-top">
@@ -237,23 +426,27 @@ document.addEventListener('DOMContentLoaded', () => {
                                             <h3 class="card-title">${escapeHTML(w.title || 'Weather Advisory')}</h3>
                                             <span style="font-size:0.85rem; color:var(--text-muted);">${escapeHTML(w.district)} ${w.block_name ? '(' + escapeHTML(w.block_name) + ')' : ''}</span>
                                         </div>
-                                        <span class="card-badge badge-type">${escapeHTML(w.advisory_type || 'General')}</span>
+                                        <span class="card-badge badge-verified">Active${validTo ? ' • Till ' + escapeHTML(validTo) : ''}</span>
                                     </div>
                                     <div class="card-meta-list">
+                                        <div class="meta-item"><span>Category:</span><strong>${escapeHTML(w.advisory_type || 'General')}</strong></div>
+                                        ${w.advisory_date ? `<div class="meta-item"><span>Issued Date:</span><strong>${escapeHTML(w.advisory_date)}</strong></div>` : ''}
                                         ${w.temperature_min || w.temperature_max ? `<div class="meta-item"><span>Temperature:</span><strong>${escapeHTML(w.temperature_min || '—')} - ${escapeHTML(w.temperature_max || '—')} °C</strong></div>` : ''}
                                         ${w.rainfall_info ? `<div class="meta-item"><span>Rainfall Info:</span><strong>${escapeHTML(w.rainfall_info)}</strong></div>` : ''}
-                                        ${w.forecast_period ? `<div class="meta-item"><span>Period:</span><strong>${escapeHTML(w.forecast_period)}</strong></div>` : ''}
-                                        ${w.warnings ? `<div style="margin-top:0.5rem; background:rgba(239,68,68,0.1); border:1px solid rgba(239,68,68,0.3); color:#fca5a5; padding:0.6rem; border-radius:6px; font-size:0.85rem;"><strong>Warning:</strong> ${escapeHTML(w.warnings)}</div>` : ''}
+                                        ${periodLabel ? `<div class="meta-item"><span>Validity Period:</span><strong>${escapeHTML(periodLabel)}</strong></div>` : ''}
+                                        ${w.warnings && w.warnings !== 'None' ? `<div style="margin-top:0.5rem; background:rgba(239,68,68,0.1); border:1px solid rgba(239,68,68,0.3); color:#fca5a5; padding:0.6rem; border-radius:6px; font-size:0.85rem;"><strong>Warning:</strong> ${escapeHTML(w.warnings)}</div>` : ''}
                                         ${w.description ? `<p style="font-size:0.88rem; color:var(--text-secondary); margin-top:0.6rem;">${escapeHTML(w.description)}</p>` : ''}
                                     </div>
                                 </div>
                                 <div class="card-footer-info">
                                     <span>Source: ${escapeHTML(w.source || 'IMD')}</span>
-                                    ${w.source_url ? `<a href="${escapeHTML(w.source_url)}" target="_blank" rel="noopener noreferrer" style="color:var(--accent);">IMD Link &rarr;</a>` : ''}
+                                    ${w.source_url ? `<a href="${escapeHTML(w.source_url)}" target="_blank" rel="noopener noreferrer" style="color:var(--accent);">Official Source &rarr;</a>` : ''}
                                 </div>
                             </div>
-                        `).join('')}
+                        `;
+                        }).join('')}
                     </div>
+                    ${expiredCount > 0 ? `<p style="font-size:0.82rem; color:var(--text-muted); margin-top:1rem;">Note: ${expiredCount} expired advisor${expiredCount === 1 ? 'y has' : 'ies have'} passed validity and ${expiredCount === 1 ? 'is' : 'are'} not displayed as active.</p>` : ''}
                 `;
             } catch (err) {
                 console.error('Error loading weather:', err);
@@ -265,13 +458,46 @@ document.addEventListener('DOMContentLoaded', () => {
         loadWeather();
 
         // Tab 4: Production Stats
+        const prodLevelFilter = document.getElementById('prod-filter-level');
         const prodDistrictFilter = document.getElementById('prod-filter-district');
+        const prodCropFilter = document.getElementById('prod-filter-crop');
         const prodContent = document.getElementById('production-stats-content');
+
+        const renderProdCard = (s) => {
+            const hasArea = s.cultivated_area !== null && s.cultivated_area !== undefined && String(s.cultivated_area).trim() !== '';
+            const hasProd = s.production !== null && s.production !== undefined && String(s.production).trim() !== '';
+            const hasYield = s.yield !== null && s.yield !== undefined && String(s.yield).trim() !== '';
+
+            return `
+                <div class="crop-card">
+                    <div>
+                        <div class="card-top">
+                            <div>
+                                <h3 class="card-title">${escapeHTML(s.crop_name)}</h3>
+                                <span style="font-size:0.85rem; color:var(--text-muted);">${escapeHTML(s.agricultural_year)} &bull; ${escapeHTML(s.district)}</span>
+                            </div>
+                            <span class="card-badge badge-type">${escapeHTML(s.geographic_level || 'District')}</span>
+                        </div>
+                        <div class="card-meta-list">
+                            <div class="meta-item"><span>Cultivated Area:</span><strong>${hasArea ? `${escapeHTML(s.cultivated_area)} ${escapeHTML(s.area_unit || '')}`.trim() : '— (Not reported)'}</strong></div>
+                            <div class="meta-item"><span>Total Production:</span><strong>${hasProd ? `${escapeHTML(s.production)} ${escapeHTML(s.production_unit || '')}`.trim() : '— (Not reported)'}</strong></div>
+                            <div class="meta-item"><span>Yield:</span><strong>${hasYield ? `${escapeHTML(s.yield)} ${escapeHTML(s.yield_unit || '')}`.trim() : '— (Not reported)'}</strong></div>
+                        </div>
+                    </div>
+                    <div class="card-footer-info">
+                        <span>Source: ${escapeHTML(s.source || 'UP Ag Stats')}</span>
+                        ${s.source_url ? `<a href="${escapeHTML(s.source_url)}" target="_blank" rel="noopener noreferrer" style="color:var(--accent);">View Report &rarr;</a>` : ''}
+                    </div>
+                </div>
+            `;
+        };
 
         const loadProductionStats = async () => {
             if (!prodContent) return;
             const params = {};
+            if (prodLevelFilter && prodLevelFilter.value) params.geographic_level = prodLevelFilter.value;
             if (prodDistrictFilter && prodDistrictFilter.value) params.district = prodDistrictFilter.value;
+            if (prodCropFilter && prodCropFilter.value) params.crop_name = prodCropFilter.value;
 
             try {
                 prodContent.innerHTML = '<p style="text-align:center; padding:2rem; color:var(--text-muted);">Loading production statistics...</p>';
@@ -283,8 +509,8 @@ document.addEventListener('DOMContentLoaded', () => {
                         <div class="module-empty-state">
                             <div class="empty-icon">📊</div>
                             <h3>Historical Production Statistics</h3>
-                            <p>No historical production statistics currently loaded for this filter. Official historical data covers cultivated area, total production, and yield per hectare across Western UP.</p>
-                            <p class="geo-disclaimer">Source: UP Agriculture Statistics Directorate.</p>
+                            <p>No production statistics currently loaded for this filter. District-level and Uttar Pradesh state-level statistics are kept strictly separate and missing district or area/yield values are never fabricated.</p>
+                            <p class="geo-disclaimer">Source: UP Agriculture Statistics Directorate &amp; DES.</p>
                             <div style="margin-top:1.25rem;">
                                 <a href="https://upagriculture.com/" target="_blank" rel="noopener noreferrer" class="btn btn-outline">Visit UP Agriculture Statistics Portal &rarr;</a>
                             </div>
@@ -293,40 +519,62 @@ document.addEventListener('DOMContentLoaded', () => {
                     return;
                 }
 
-                prodContent.innerHTML = `
-                    <div class="timeline-grid">
-                        ${records.map(s => `
-                            <div class="crop-card">
-                                <div>
-                                    <div class="card-top">
-                                        <div>
-                                            <h3 class="card-title">${escapeHTML(s.crop_name)}</h3>
-                                            <span style="font-size:0.85rem; color:var(--text-muted);">${escapeHTML(s.agricultural_year)} &bull; ${escapeHTML(s.district)}</span>
-                                        </div>
-                                        <span class="card-badge badge-type">${escapeHTML(s.geographic_level || 'District')}</span>
-                                    </div>
-                                    <div class="card-meta-list">
-                                        <div class="meta-item"><span>Cultivated Area:</span><strong>${escapeHTML(s.cultivated_area || '—')} ${escapeHTML(s.area_unit || '')}</strong></div>
-                                        <div class="meta-item"><span>Total Production:</span><strong>${escapeHTML(s.production || '—')} ${escapeHTML(s.production_unit || '')}</strong></div>
-                                        <div class="meta-item"><span>Yield:</span><strong>${escapeHTML(s.yield || '—')} ${escapeHTML(s.yield_unit || '')}</strong></div>
-                                    </div>
-                                </div>
-                                <div class="card-footer-info">
-                                    <span>Source: ${escapeHTML(s.source || 'UP Ag Stats')}</span>
-                                    ${s.source_url ? `<a href="${escapeHTML(s.source_url)}" target="_blank" rel="noopener noreferrer" style="color:var(--accent);">View Report &rarr;</a>` : ''}
-                                </div>
+                const districtRecords = records.filter(s =>
+                    s.geographic_level !== 'State' &&
+                    !String(s.district || '').toLowerCase().includes('state-level')
+                );
+                const stateRecords = records.filter(s =>
+                    s.geographic_level === 'State' ||
+                    String(s.district || '').toLowerCase().includes('state-level')
+                );
+
+                let html = '';
+                if (districtRecords.length > 0) {
+                    html += `
+                        <div style="margin-bottom:2rem;">
+                            <h3 style="margin:0 0 0.5rem 0; color:var(--accent);">District-Level Production Statistics</h3>
+                            <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:1rem;">Official district-wise Area, Production and Yield (APY) records.</p>
+                            <div class="timeline-grid">
+                                ${districtRecords.map(renderProdCard).join('')}
                             </div>
-                        `).join('')}
-                    </div>
-                `;
+                        </div>
+                    `;
+                }
+
+                if (stateRecords.length > 0) {
+                    html += `
+                        <div>
+                            <h3 style="margin:0 0 0.5rem 0; color:var(--accent);">Uttar Pradesh State-Level Totals &amp; 2025–26 Advance Estimates</h3>
+                            <p class="geo-disclaimer" style="margin-top:0; margin-bottom:1rem;">
+                                State-wide Uttar Pradesh figures are shown separately from district data. Missing district breakdowns and unreported area/yield values are left blank.
+                            </p>
+                            <div class="timeline-grid">
+                                ${stateRecords.map(renderProdCard).join('')}
+                            </div>
+                        </div>
+                    `;
+                }
+
+                prodContent.innerHTML = html;
             } catch (err) {
                 console.error('Error loading production stats:', err);
                 prodContent.innerHTML = `<p style="color:#f87171; text-align:center; padding:2rem;">Failed to load production statistics.</p>`;
             }
         };
 
+        if (prodLevelFilter) prodLevelFilter.addEventListener('change', loadProductionStats);
         if (prodDistrictFilter) prodDistrictFilter.addEventListener('change', loadProductionStats);
+        if (prodCropFilter) prodCropFilter.addEventListener('change', loadProductionStats);
         loadProductionStats();
+
+        window.addEventListener('vh_language_changed', () => {
+            const activeTab = kisanTabsContainer.querySelector('.module-tab-btn.active');
+            const tabId = activeTab ? activeTab.getAttribute('data-tab') : 'crop-calendar';
+            if (tabId === 'crop-calendar') loadCropCalendar();
+            else if (tabId === 'mandi-prices') loadMandiPrices();
+            else if (tabId === 'weather') loadWeather();
+            else if (tabId === 'production') loadProductionStats();
+        });
     }
 
     // -------------------------------------------------------------------------
@@ -490,6 +738,13 @@ document.addEventListener('DOMContentLoaded', () => {
         if (healthDistrictFilter) healthDistrictFilter.addEventListener('change', loadHealthcare);
         if (healthTypeFilter) healthTypeFilter.addEventListener('change', loadHealthcare);
         loadHealthcare();
+
+        window.addEventListener('vh_language_changed', () => {
+            const activeTab = eduTabsContainer.querySelector('.module-tab-btn.active');
+            const tabId = activeTab ? activeTab.getAttribute('data-tab') : 'schools';
+            if (tabId === 'schools') loadSchools();
+            else if (tabId === 'healthcare') loadHealthcare();
+        });
     }
 
     // -------------------------------------------------------------------------
@@ -592,5 +847,9 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         }
         loadPanchayatFunds();
+
+        window.addEventListener('vh_language_changed', () => {
+            loadPanchayatFunds();
+        });
     }
 });

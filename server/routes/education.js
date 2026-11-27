@@ -5,7 +5,7 @@
 const express = require('express');
 const auth = require('../middleware/auth');
 const admin = require('../middleware/admin');
-const { supabaseAdmin, isConfigured } = require('../config/supabase');
+const { supabaseAdmin, isConfigured, isAvailable } = require('../config/supabase');
 const { JsonStore } = require('../config/db');
 
 const router = express.Router();
@@ -26,7 +26,7 @@ const crudFor = (tableName, allowedFields) => {
     return {
         getAll: async (req, res) => {
             try {
-                if (isConfigured && supabaseAdmin) {
+                if (isConfigured && supabaseAdmin && isAvailable && isAvailable()) {
                     let query = supabaseAdmin.from(tableName).select('*');
                     if (req.query.district) query = query.eq('district', req.query.district);
                     if (req.query.village) query = query.eq('village', req.query.village);
@@ -75,7 +75,7 @@ const crudFor = (tableName, allowedFields) => {
         getOne: async (req, res) => {
             try {
                 const { id } = req.params;
-                if (isConfigured && supabaseAdmin) {
+                if (isConfigured && supabaseAdmin && isAvailable && isAvailable()) {
                     const { data, error } = await supabaseAdmin.from(tableName).select('*').eq('id', id).maybeSingle();
                     if (!error) {
                         if (!data) return res.status(404).json({ success: false, message: 'Record not found' });
@@ -94,7 +94,7 @@ const crudFor = (tableName, allowedFields) => {
                 const record = pickFields(req.body);
                 if (req.user) record.updated_by = req.user.email || req.user.id;
 
-                if (isConfigured && supabaseAdmin) {
+                if (isConfigured && supabaseAdmin && isAvailable && isAvailable()) {
                     const { data, error } = await supabaseAdmin.from(tableName).insert(record).select().single();
                     if (!error) {
                         return res.status(201).json({ success: true, data });
@@ -112,7 +112,7 @@ const crudFor = (tableName, allowedFields) => {
                 const record = pickFields(req.body);
                 if (req.user) record.updated_by = req.user.email || req.user.id;
 
-                if (isConfigured && supabaseAdmin) {
+                if (isConfigured && supabaseAdmin && isAvailable && isAvailable()) {
                     const { data, error } = await supabaseAdmin.from(tableName).update(record).eq('id', id).select().maybeSingle();
                     if (!error) {
                         if (!data) return res.status(404).json({ success: false, message: 'Record not found' });
@@ -129,7 +129,7 @@ const crudFor = (tableName, allowedFields) => {
         remove: async (req, res) => {
             try {
                 const { id } = req.params;
-                if (isConfigured && supabaseAdmin) {
+                if (isConfigured && supabaseAdmin && isAvailable && isAvailable()) {
                     try {
                         const { data, error } = await supabaseAdmin.from(tableName).delete().eq('id', id).select();
                         if (!error && data && data.length > 0) {

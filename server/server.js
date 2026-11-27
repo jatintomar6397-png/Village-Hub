@@ -115,6 +115,15 @@ const startServer = async () => {
         console.log(`  Health: http://localhost:${PORT}/api/health`);
         console.log(`  API:    http://localhost:${PORT}/api/stats`);
         console.log('======================================================================\n');
+        if (isConfigured) {
+            testConnection().then((conn) => {
+                if (conn.connected) {
+                    console.log('Supabase connected successfully.');
+                } else {
+                    console.warn(`Supabase unavailable (${conn.message}); using local JsonStore fallback.`);
+                }
+            }).catch(() => {});
+        }
     });
 };
 

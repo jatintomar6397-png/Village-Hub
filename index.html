@@ -9,12 +9,16 @@
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <!-- Tabler Icons Webfont (Pinned) -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.22.0/tabler-icons.min.css">
     <!-- Main Stylesheet with Cache Busting -->
     <!-- Leaflet Map CSS -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <!-- Main Stylesheet with Cache Busting -->
     <link rel="stylesheet" href="styles.css?v=5.0">
+    <!-- Production Theme Overrides -->
+    <link rel="stylesheet" href="theme.css?v=1.0">
     <style>
         svg { max-width: 24px !important; max-height: 24px !important; width: 24px !important; height: 24px !important; flex-shrink: 0 !important; }
         svg.search-icon, svg.accordion-arrow { width: 20px !important; height: 20px !important; max-width: 20px !important; max-height: 20px !important; }
@@ -75,11 +79,12 @@
             </div>
             <nav class="nav-middle">
                                 <ul class="nav-links">
-                    <li><a href="index.html" class="active">Home</a></li>
-                    <li><a href="kisan.html">Kisan Corner</a></li>
-                    <li><a href="schemes.html">Govt Schemes</a></li>
-                    <li><a href="villages.html">Villages List</a></li>
-                    <li><a href="complaint.html">Register Complaint</a></li>
+                    <li><a href="index.html" class="active" data-i18n="nav_home">Home</a></li>
+                    <li><a href="kisan.html" data-i18n="nav_kisan">Kisan Corner</a></li>
+                    <li><a href="schemes.html" data-i18n="nav_schemes">Govt Schemes</a></li>
+                    <li><a href="documents.html" data-i18n="nav_documents">Document Guide</a></li>
+                    <li><a href="villages.html" data-i18n="nav_villages">Villages List</a></li>
+                    <li><a href="complaint.html" data-i18n="nav_complaint">Register Complaint</a></li>
                 </ul>
             </nav>
             <div class="nav-right">
@@ -88,12 +93,13 @@
                     <span></span>
                     <span></span>
                 </button>
-                <button class="theme-toggle-btn" id="theme-toggle-btn" title="Toggle Light/Dark Theme">
-                    <svg width="20" height="20" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m0 13.5V21m8.966-8.966h-2.25m-13.5 0H3m15.364-6.364l-1.591 1.591M6.561 17.439l-1.591 1.591m12.728 0l-1.591-1.591M6.561 6.561L4.97 4.97M16.5 12a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0z" />
-                    </svg>
+                <button class="theme-toggle-btn" id="theme-toggle-btn" title="Toggle Light/Dark Theme"><svg width="20" height="20" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" /></svg></button>
+                <button class="lang-toggle-btn" id="lang-toggle-btn" title="Change Language / भाषा बदलें" aria-label="Toggle language">
+                    <span class="lang-opt lang-en" data-lang="en">EN</span>
+                    <span class="lang-divider">|</span>
+                    <span class="lang-opt lang-hi" data-lang="hi">हिं</span>
                 </button>
-                <button class="btn btn-secondary nav-login-btn" id="open-auth-modal">Login / Signup</button>
+                <button class="btn btn-secondary nav-login-btn" id="open-auth-modal" data-i18n="nav_login">Login / Signup</button>
             </div>
         </div>
     </header>
@@ -104,22 +110,28 @@
         <div class="sidebar-header">
             <img src="assets/logo.png" alt="Village Hub Logo" class="sidebar-logo-img">
             <span class="brand-name"><span class="brand-village">Village</span> <span class="brand-hub">Hub</span></span>
+            <button class="lang-toggle-btn sidebar-lang-pill" title="भाषा बदलें" aria-label="Toggle language">
+                <span class="lang-opt lang-en" data-lang="en">EN</span>
+                <span class="lang-divider">|</span>
+                <span class="lang-opt lang-hi" data-lang="hi">हिं</span>
+            </button>
             <button class="sidebar-close-btn" aria-label="Close navigation menu" onclick="window.closeSidebarMenu()">&times;</button>
         </div>
         <ul class="sidebar-links">
-            <li><a href="index.html" class="active"><span class="sidebar-icon">🏠</span> Home</a></li>
-            <li><a href="kisan.html"><span class="sidebar-icon">🌾</span> Kisan Corner</a></li>
-            <li><a href="education.html"><span class="sidebar-icon">🏫</span> Education & Healthcare</a></li>
-            <li><a href="panchayat-funds.html"><span class="sidebar-icon">💰</span> Panchayat Funds</a></li>
-            <li><a href="register.html"><span class="sidebar-icon">📝</span> Citizen Registration</a></li>
-            <li><a href="complaint.html"><span class="sidebar-icon">📢</span> Register Complaint</a></li>
-            <li><a href="schemes.html"><span class="sidebar-icon">📜</span> Govt Schemes</a></li>
-            <li><a href="villages.html"><span class="sidebar-icon">🏘️</span> Villages List</a></li>
-            <li><a href="map.html"><span class="sidebar-icon">🗺️</span> Live Village Map</a></li>
-            <li><a href="dashboard.html"><span class="sidebar-icon">📊</span> Progress Dashboard</a></li>
-            <li><a href="admin.html"><span class="sidebar-icon">🔒</span> Admin Management</a></li>
-            <li><a href="benefits.html"><span class="sidebar-icon">🎯</span> Community Benefits</a></li>
-            <li><a href="terms.html"><span class="sidebar-icon">⚖️</span> Terms & Transparency</a></li>
+            <li><a href="index.html" class="active"><i class="ti ti-home sidebar-icon"></i> <span data-i18n="sidebar_home">Home</span></a></li>
+            <li><a href="documents.html"><i class="ti ti-file-text sidebar-icon"></i> <span data-i18n="sidebar_documents">Document Guide</span></a></li>
+            <li><a href="kisan.html"><i class="ti ti-plant sidebar-icon"></i> <span data-i18n="sidebar_kisan">Kisan Corner</span></a></li>
+            <li><a href="education.html"><i class="ti ti-school sidebar-icon"></i> <span data-i18n="sidebar_education">Education & Healthcare</span></a></li>
+            <li><a href="panchayat-funds.html"><i class="ti ti-coin sidebar-icon"></i> <span data-i18n="sidebar_funds">Panchayat Funds</span></a></li>
+            <li><a href="register.html"><i class="ti ti-user-plus sidebar-icon"></i> <span data-i18n="sidebar_register">Citizen Registration</span></a></li>
+            <li><a href="complaint.html"><i class="ti ti-message-report sidebar-icon"></i> <span data-i18n="sidebar_complaint">Register Complaint</span></a></li>
+            <li><a href="schemes.html"><i class="ti ti-certificate sidebar-icon"></i> <span data-i18n="sidebar_schemes">Govt Schemes</span></a></li>
+            <li><a href="villages.html"><i class="ti ti-building-community sidebar-icon"></i> <span data-i18n="sidebar_villages">Villages List</span></a></li>
+            <li><a href="map.html"><i class="ti ti-map-2 sidebar-icon"></i> <span data-i18n="sidebar_map">Live Village Map</span></a></li>
+            <li><a href="dashboard.html"><i class="ti ti-chart-bar sidebar-icon"></i> <span data-i18n="sidebar_dashboard">Progress Dashboard</span></a></li>
+            <li><a href="admin.html"><i class="ti ti-shield-lock sidebar-icon"></i> <span data-i18n="sidebar_admin">Admin Management</span></a></li>
+            <li><a href="benefits.html"><i class="ti ti-award sidebar-icon"></i> <span data-i18n="sidebar_benefits">Community Benefits</span></a></li>
+            <li><a href="terms.html"><i class="ti ti-scale sidebar-icon"></i> <span data-i18n="sidebar_terms">Terms & Transparency</span></a></li>
         </ul>
     </div>
 
@@ -127,35 +139,35 @@
         <!-- Hero Section -->
         <section class="hero-section">
             <div class="hero-content">
-                <span class="hero-subtitle">Western UP Rural Community & Development Initiative</span>
-                <h2 class="hero-title">Empowering Villages,<br>Building <span class="highlight">Tomorrow</span></h2>
-                <p class="hero-description">
+                <span class="hero-subtitle" data-i18n="hero_badge">Western UP Rural Community & Development Initiative</span>
+                <h2 class="hero-title" data-i18n-html="hero_title">Empowering Villages,<br>Building <span class="highlight">Tomorrow</span></h2>
+                <p class="hero-description" data-i18n-html="hero_desc">
                     Welcome to <strong>Village Hub</strong> — the official platform for census-verified rural infrastructure, Jal Jeevan water projects, solar electrification, and grievance redressal across <strong>Hapur, Ghaziabad, Meerut, Bulandshahr, Noida, and Greater Noida</strong>.
                 </p>
                 <div class="hero-actions">
-                    <a href="complaint.html" class="btn btn-primary">Register Complaint</a>
-                    <a href="villages.html" class="btn btn-outline">Explore 46+ Villages</a>
-                    <a href="map.html" class="btn btn-secondary">Open Live Map</a>
-                    <a href="schemes.html" class="btn btn-secondary">Govt Schemes</a>
+                    <a href="complaint.html" class="btn btn-primary" data-i18n="btn_register_complaint">Register Complaint</a>
+                    <a href="villages.html" class="btn btn-outline" data-i18n="btn_explore_villages">Explore 46+ Villages</a>
+                    <a href="map.html" class="btn btn-secondary" data-i18n="btn_open_map">Open Live Map</a>
+                    <a href="schemes.html" class="btn btn-secondary" data-i18n="btn_govt_schemes">Govt Schemes</a>
                 </div>
 
                 <!-- Stats Counter Bar -->
                 <div class="stats-bar glass-card">
                     <div class="stat-item">
                         <div class="stat-number" id="stat-villages-count">46+</div>
-                        <div class="stat-label">Census Villages</div>
+                        <div class="stat-label" data-i18n="stat_census_villages">Census Villages</div>
                     </div>
                     <div class="stat-item">
                         <div class="stat-number">6 Districts</div>
-                        <div class="stat-label">Hapur, GZB, Meerut, Bulandshahr, Noida, Gr. Noida</div>
+                        <div class="stat-label" data-i18n="stat_districts_label">Hapur, GZB, Meerut, Bulandshahr, Noida, Gr. Noida</div>
                     </div>
                     <div class="stat-item">
                         <div class="stat-number">100%</div>
-                        <div class="stat-label">Official UP Census Data</div>
+                        <div class="stat-label" data-i18n="stat_official_data">Official UP Census Data</div>
                     </div>
                     <div class="stat-item">
                         <div class="stat-number">Jansunwai 1076</div>
-                        <div class="stat-label">UP CM Helpline Integrated</div>
+                        <div class="stat-label" data-i18n="stat_helpline">UP CM Helpline Integrated</div>
                     </div>
                 </div>
             </div>
@@ -165,10 +177,10 @@
         <section class="section map-section">
             <div class="section-container">
                 <div class="section-header">
-                    <span class="section-badge">Geographic Overview</span>
-                    <h2>Live Western UP Village Map</h2>
+                    <span class="section-badge" data-i18n="map_section_badge">Geographic Overview</span>
+                    <h2 data-i18n="map_section_title">Live Western UP Village Map</h2>
                     <div class="divider"></div>
-                    <p class="section-subtitle">Click on any village marker to view census population, district, tehsil, and official infrastructure problems.</p>
+                    <p class="section-subtitle" data-i18n="map_section_desc">Click on any village marker to view census population, district, tehsil, and official infrastructure problems.</p>
                 </div>
                 <div class="map-container glass-card" id="village-map-index" style="height: 480px;"></div>
             </div>
@@ -178,10 +190,10 @@
         <section class="options-nav-section">
             <div class="section-container">
                 <div class="section-header">
-                    <span class="section-badge">Platform Modules</span>
-                    <h2>Explore Platform Modules</h2>
+                    <span class="section-badge" data-i18n="modules_badge">Platform Modules</span>
+                    <h2 data-i18n="modules_title">Explore Platform Modules</h2>
                     <div class="divider"></div>
-                    <p class="section-subtitle">Navigate through the core modules of Village Hub to register complaints, track census villages, or inspect official data.</p>
+                    <p class="section-subtitle" data-i18n="modules_desc">Navigate through the core modules of Village Hub to register complaints, track census villages, or inspect official data.</p>
                 </div>
 
                 <div class="options-grid">
@@ -191,9 +203,9 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z" />
                             </svg>
                         </div>
-                        <h3>1. Register Complaint</h3>
-                        <p>Submit official village infrastructure grievances with photo attachments and review details. Escalation links to UP Jansunwai 1076.</p>
-                        <span class="option-link-arrow">Register Grievance &rarr;</span>
+                        <h3 data-i18n="module_1_title">1. Register Complaint</h3>
+                        <p data-i18n="module_1_desc">Submit official village infrastructure grievances with photo attachments and review details. Escalation links to UP Jansunwai 1076.</p>
+                        <span class="option-link-arrow" data-i18n-html="module_1_link">Register Grievance &rarr;</span>
                     </a>
 
                     <a href="villages.html" class="option-card">
@@ -202,9 +214,9 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" d="m2.25 12 8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25" />
                             </svg>
                         </div>
-                        <h3>2. See Villages List</h3>
-                        <p>Browse 46+ census-verified villages across Hapur, Ghaziabad, Meerut, Bulandshahr, Noida, and Greater Noida.</p>
-                        <span class="option-link-arrow">Open Census Directory &rarr;</span>
+                        <h3 data-i18n="module_2_title">2. See Villages List</h3>
+                        <p data-i18n="module_2_desc">Browse 46+ census-verified villages across Hapur, Ghaziabad, Meerut, Bulandshahr, Noida, and Greater Noida.</p>
+                        <span class="option-link-arrow" data-i18n-html="module_2_link">Open Census Directory &rarr;</span>
                     </a>
 
                     <a href="benefits.html" class="option-card">
@@ -213,9 +225,9 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12c0 1.268-.63 2.39-1.593 3.068a3.745 3.745 0 0 1-1.043 3.296 3.745 3.745 0 0 1-3.296 1.043A3.745 3.745 0 0 1 12 21c-1.268 0-2.39-.63-3.068-1.593a3.746 3.746 0 0 1-3.296-1.043 3.745 3.745 0 0 1-1.043-3.296A3.745 3.745 0 0 1 3 12c0-1.268.63-2.39 1.593-3.068a3.745 3.745 0 0 1 1.043-3.296 3.746 3.746 0 0 1 3.296-1.043A3.746 3.746 0 0 1 12 3c1.268 0 2.39.63 3.068 1.593a3.746 3.746 0 0 1 3.296 1.043 3.746 3.746 0 0 1 1.043 3.296A3.745 3.745 0 0 1 21 12Z" />
                             </svg>
                         </div>
-                        <h3>3. Program Benefits</h3>
-                        <p>Discover clean drinking water RO plants, solar streetlights, STEM school labs, and healthcare sub-centers.</p>
-                        <span class="option-link-arrow">View Benefits &rarr;</span>
+                        <h3 data-i18n="module_3_title">3. Program Benefits</h3>
+                        <p data-i18n="module_3_desc">Discover clean drinking water RO plants, solar streetlights, STEM school labs, and healthcare sub-centers.</p>
+                        <span class="option-link-arrow" data-i18n-html="module_3_link">View Benefits &rarr;</span>
                     </a>
 
                     <a href="map.html" class="option-card">
@@ -225,30 +237,30 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z" />
                             </svg>
                         </div>
-                        <h3>4. Live Map Module</h3>
-                        <p>Interactive Leaflet GIS map displaying accurate geographic coordinates and infrastructure status of all villages.</p>
-                        <span class="option-link-arrow">Explore Live Map &rarr;</span>
+                        <h3 data-i18n="module_4_title">4. Live Map Module</h3>
+                        <p data-i18n="module_4_desc">Interactive Leaflet GIS map displaying accurate geographic coordinates and infrastructure status of all villages.</p>
+                        <span class="option-link-arrow" data-i18n-html="module_4_link">Explore Live Map &rarr;</span>
                     </a>
 
                     <a href="kisan.html" class="option-card">
-                        <div class="option-icon"><span style="font-size:1.5rem;">🌾</span></div>
-                        <h3>5. Kisan Corner</h3>
-                        <p>Agricultural support for Western UP: seasonal crop calendars, AGMARKNET mandi prices, IMD weather advisories and production statistics.</p>
-                        <span class="option-link-arrow">Open Kisan Corner &rarr;</span>
+                        <div class="option-icon"><i class="ti ti-plant" style="font-size:1.5rem;"></i></div>
+                        <h3 data-i18n="module_5_title">5. Kisan Corner</h3>
+                        <p data-i18n="module_5_desc">Agricultural support for Western UP: seasonal crop calendars, AGMARKNET mandi prices, IMD weather advisories and production statistics.</p>
+                        <span class="option-link-arrow" data-i18n-html="module_5_link">Open Kisan Corner &rarr;</span>
                     </a>
 
                     <a href="education.html" class="option-card">
-                        <div class="option-icon"><span style="font-size:1.5rem;">🏫</span></div>
-                        <h3>6. Education & Healthcare</h3>
-                        <p>Verified school directory and enrolment data from UDISE+, plus Primary Health Centres (PHCs) and hospital directories from UP Health Dept.</p>
-                        <span class="option-link-arrow">View Schools & Hospitals &rarr;</span>
+                        <div class="option-icon"><i class="ti ti-school" style="font-size:1.5rem;"></i></div>
+                        <h3 data-i18n="module_6_title">6. Education & Healthcare</h3>
+                        <p data-i18n="module_6_desc">Verified school directory and enrolment data from UDISE+, plus Primary Health Centres (PHCs) and hospital directories from UP Health Dept.</p>
+                        <span class="option-link-arrow" data-i18n-html="module_6_link">View Schools & Hospitals &rarr;</span>
                     </a>
 
                     <a href="panchayat-funds.html" class="option-card">
-                        <div class="option-icon"><span style="font-size:1.5rem;">💰</span></div>
-                        <h3>7. Panchayat Funds</h3>
-                        <p>Transparent Gram Panchayat development expenditure, sanctioned works, and central/state fund utilisation sourced from eGramSwaraj and Meri Panchayat.</p>
-                        <span class="option-link-arrow">Explore Panchayat Finances &rarr;</span>
+                        <div class="option-icon"><i class="ti ti-coin" style="font-size:1.5rem;"></i></div>
+                        <h3 data-i18n="module_7_title">7. Panchayat Funds</h3>
+                        <p data-i18n="module_7_desc">Transparent Gram Panchayat development expenditure, sanctioned works, and central/state fund utilisation sourced from eGramSwaraj and Meri Panchayat.</p>
+                        <span class="option-link-arrow" data-i18n-html="module_7_link">Explore Panchayat Finances &rarr;</span>
                     </a>
                 </div>
             </div>
@@ -258,18 +270,18 @@
         <section class="section">
             <div class="section-container">
                 <div class="section-header">
-                    <span class="section-badge">Western UP Projects</span>
-                    <h2>Featured Villages Progress</h2>
+                    <span class="section-badge" data-i18n="featured_badge">Western UP Projects</span>
+                    <h2 data-i18n="featured_title">Featured Villages Progress</h2>
                     <div class="divider"></div>
-                    <p class="section-subtitle">Snapshot of active census villages across Hapur, Ghaziabad, Meerut, Bulandshahr, Noida, and Greater Noida.</p>
+                    <p class="section-subtitle" data-i18n="featured_desc">Snapshot of active census villages across Hapur, Ghaziabad, Meerut, Bulandshahr, Noida, and Greater Noida.</p>
                 </div>
 
                 <div class="villages-grid" id="index-featured-villages">
-                    <!-- Rendered dynamically from localStorage by app.js?v=5.0 -->
+                    <!-- Rendered dynamically from localStorage by app.js?v=5.1 -->
                 </div>
 
                 <div style="text-align: center; margin-top: 2.5rem;">
-                    <a href="villages.html" class="btn btn-primary">See All 46+ Villages &rarr;</a>
+                    <a href="villages.html" class="btn btn-primary" data-i18n-html="btn_see_all">See All 46+ Villages &rarr;</a>
                 </div>
             </div>
         </section>
@@ -280,21 +292,22 @@
         <div class="footer-container">
             <div class="footer-left">
                 <span class="footer-brand"><img src="assets/logo.png" alt="Village Hub" class="footer-logo-img"> <span class="brand-village">Village</span> <span class="brand-hub">Hub</span></span>
-                <p>&copy; 2026 Village Hub Community Initiative. All rights reserved. UP Panchayati Raj & Rural Development Partner.</p>
+                <p data-i18n-html="footer_rights">&copy; 2026 Village Hub Community Initiative. All rights reserved. UP Panchayati Raj &amp; Rural Development Partner.</p>
                 <ul class="footer-nav">
-                    <li><a href="index.html">Home</a></li>
-                    <li><a href="kisan.html">Kisan Corner</a></li>
+                    <li><a href="index.html" data-i18n="nav_home">Home</a></li>
+                    <li><a href="documents.html" data-i18n="nav_documents">Document Guide</a></li>
+                    <li><a href="kisan.html" data-i18n="nav_kisan">Kisan Corner</a></li>
                     <li><a href="education.html">Education</a></li>
                     <li><a href="panchayat-funds.html">Panchayat Funds</a></li>
-                    <li><a href="schemes.html">Govt Schemes</a></li>
+                    <li><a href="schemes.html" data-i18n="nav_schemes">Govt Schemes</a></li>
                     <li><a href="register.html">Register</a></li>
-                    <li><a href="villages.html">Villages List</a></li>
-                    <li><a href="complaint.html">Register Complaint</a></li>
+                    <li><a href="villages.html" data-i18n="nav_villages">Villages List</a></li>
+                    <li><a href="complaint.html" data-i18n="nav_complaint">Register Complaint</a></li>
                 </ul>
             </div>
             <div class="footer-right">
                 <a href="https://jansunwai.up.nic.in/" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" style="font-size:0.8rem; padding:0.5rem 1rem;">
-                    UP Jansunwai Portal 1076
+                    <span data-i18n="footer_up_portal">UP Jansunwai Portal 1076</span>
                 </a>
             </div>
         </div>
@@ -307,34 +320,34 @@
                 <svg width="20" height="20" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" /></svg>
             </button>
             <div class="modal-tabs">
-                <button class="modal-tab active" id="tab-login">Login</button>
-                <button class="modal-tab" id="tab-signup">Signup</button>
+                <button class="modal-tab active" id="tab-login" data-i18n="modal_login">Login</button>
+                <button class="modal-tab" id="tab-signup" data-i18n="modal_signup">Signup</button>
             </div>
             <form id="login-form" class="modal-form active">
                 <div class="form-group">
-                    <label for="login-email">Email Address</label>
-                    <input type="email" id="login-email" required placeholder="your.email@example.com">
+                    <label for="login-email" data-i18n="label_email">Email Address</label>
+                    <input type="email" id="login-email" required placeholder="your.email@example.com" data-i18n-placeholder="placeholder_email">
                 </div>
                 <div class="form-group">
-                    <label for="login-password">Password</label>
-                    <input type="password" id="login-password" required placeholder="••••••••">
+                    <label for="login-password" data-i18n="label_password">Password</label>
+                    <input type="password" id="login-password" required placeholder="••••••••" data-i18n-placeholder="placeholder_password">
                 </div>
-                <button type="submit" class="btn btn-primary btn-block">Log In to Village Hub</button>
+                <button type="submit" class="btn btn-primary btn-block" data-i18n="btn_login">Log In to Village Hub</button>
             </form>
             <form id="signup-form" class="modal-form">
                 <div class="form-group">
-                    <label for="signup-name">Full Name</label>
-                    <input type="text" id="signup-name" required placeholder="Rahul Sharma">
+                    <label for="signup-name" data-i18n="label_fullname">Full Name</label>
+                    <input type="text" id="signup-name" required placeholder="Rahul Sharma" data-i18n-placeholder="placeholder_name">
                 </div>
                 <div class="form-group">
-                    <label for="signup-email">Email Address</label>
-                    <input type="email" id="signup-email" required placeholder="your.email@example.com">
+                    <label for="signup-email" data-i18n="label_email">Email Address</label>
+                    <input type="email" id="signup-email" required placeholder="your.email@example.com" data-i18n-placeholder="placeholder_email">
                 </div>
                 <div class="form-group">
-                    <label for="signup-password">Password</label>
-                    <input type="password" id="signup-password" required placeholder="Min 8 characters">
+                    <label for="signup-password" data-i18n="label_password">Password</label>
+                    <input type="password" id="signup-password" required placeholder="Min 8 characters" data-i18n-placeholder="placeholder_min8">
                 </div>
-                <button type="submit" class="btn btn-primary btn-block">Create Account</button>
+                <button type="submit" class="btn btn-primary btn-block" data-i18n="btn_create_account">Create Account</button>
             </form>
         </div>
     </div>
@@ -342,6 +355,8 @@
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="config.js"></script>
     <script src="js/api.js"></script>
-    <script src="app.js?v=5.0"></script>
+    <script src="app.js?v=5.1"></script>
+    <script src="lang/hi.js?v=5.1" defer></script>
+    <script src="js/i18n.js?v=5.1" defer></script>
 </body>
 </html>

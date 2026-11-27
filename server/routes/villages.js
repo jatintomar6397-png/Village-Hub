@@ -3,7 +3,7 @@ const Village = require('../models/Village');
 const auth = require('../middleware/auth');
 const admin = require('../middleware/admin');
 const { getMongoConnected, JsonStore } = require('../config/db');
-const { supabaseAdmin, isConfigured } = require('../config/supabase');
+const { supabaseAdmin, isConfigured, isAvailable } = require('../config/supabase');
 
 const router = express.Router();
 const villageStore = new JsonStore('villages');
@@ -16,7 +16,7 @@ router.get('/', async (req, res) => {
   try {
     const { district, status, search } = req.query;
 
-    if (isConfigured && supabaseAdmin) {
+    if (isConfigured && supabaseAdmin && isAvailable && isAvailable()) {
       try {
         let query = supabaseAdmin.from('villages').select('*');
         if (district) query = query.eq('district', district);
@@ -72,7 +72,7 @@ router.get('/:id', async (req, res) => {
   try {
     const { id } = req.params;
 
-    if (isConfigured && supabaseAdmin) {
+    if (isConfigured && supabaseAdmin && isAvailable && isAvailable()) {
       try {
         const { data, error } = await supabaseAdmin
           .from('villages')
@@ -106,7 +106,7 @@ router.get('/:id', async (req, res) => {
 // POST /api/villages (admin only)
 router.post('/', [auth, admin], async (req, res) => {
   try {
-    if (isConfigured && supabaseAdmin) {
+    if (isConfigured && supabaseAdmin && isAvailable && isAvailable()) {
       const villageData = {
         name: req.body.name,
         district: req.body.district,
@@ -158,7 +158,7 @@ router.put('/:id', [auth, admin], async (req, res) => {
   try {
     const { id } = req.params;
 
-    if (isConfigured && supabaseAdmin) {
+    if (isConfigured && supabaseAdmin && isAvailable && isAvailable()) {
       const updateData = {};
       if (req.body.name !== undefined) updateData.name = req.body.name;
       if (req.body.district !== undefined) updateData.district = req.body.district;
@@ -211,7 +211,7 @@ router.delete('/:id', [auth, admin], async (req, res) => {
   try {
     const { id } = req.params;
 
-    if (isConfigured && supabaseAdmin) {
+    if (isConfigured && supabaseAdmin && isAvailable && isAvailable()) {
       const { data, error } = await supabaseAdmin
         .from('villages')
         .delete()

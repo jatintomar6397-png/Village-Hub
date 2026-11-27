@@ -463,24 +463,26 @@ document.addEventListener('DOMContentLoaded', () => {
     // 2. Dark / Light Theme Toggle System
     // ==========================================================================
     const themeBtn = document.getElementById('theme-toggle-btn');
-    const savedTheme = localStorage.getItem('vh_theme') || 'dark';
+    const savedTheme = localStorage.getItem('vh_theme') || 'light';
 
     const applyTheme = (theme) => {
-        if (theme === 'light') {
+        if (theme === 'dark') {
+            document.documentElement.setAttribute('data-theme', 'dark');
+            if (themeBtn) {
+                themeBtn.innerHTML = `
+                    <svg width="20" height="20" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m0 13.5V21m8.966-8.966h-2.25m-13.5 0H3m15.364-6.364l-1.591 1.591M6.561 17.439l-1.591 1.591m12.728 0l-1.591-1.591M6.561 6.561L4.97 4.97M16.5 12a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0z" />
+                    </svg>`;
+                themeBtn.setAttribute('title', 'Switch to Light Theme');
+            }
+        } else {
             document.documentElement.setAttribute('data-theme', 'light');
             if (themeBtn) {
                 themeBtn.innerHTML = `
                     <svg width="20" height="20" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" />
                     </svg>`;
-            }
-        } else {
-            document.documentElement.removeAttribute('data-theme');
-            if (themeBtn) {
-                themeBtn.innerHTML = `
-                    <svg width="20" height="20" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m0 13.5V21m8.966-8.966h-2.25m-13.5 0H3m15.364-6.364l-1.591 1.591M6.561 17.439l-1.591 1.591m12.728 0l-1.591-1.591M6.561 6.561L4.97 4.97M16.5 12a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0z" />
-                    </svg>`;
+                themeBtn.setAttribute('title', 'Switch to Dark Theme');
             }
         }
     };
@@ -489,8 +491,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (themeBtn) {
         themeBtn.addEventListener('click', () => {
-            const current = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
-            const next = current === 'light' ? 'dark' : 'light';
+            const current = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+            const next = current === 'dark' ? 'light' : 'dark';
             localStorage.setItem('vh_theme', next);
             applyTheme(next);
         });
@@ -946,27 +948,61 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const renderVillageCardHTML = (v) => {
+        const isHi = window.VillageHubI18n ? window.VillageHubI18n.getLang() === 'hi' : false;
         const distColor = getDistrictColor(v.district);
         const householdsDisplay = v.households ? Number(v.households).toLocaleString('en-IN') : 'N/A';
         const censusPopDisplay = v.censusPopulation ? Number(v.censusPopulation).toLocaleString('en-IN') : (v.pop || 'N/A');
         const est2026Display = v.estimatedPopulation2026 ? Number(v.estimatedPopulation2026).toLocaleString('en-IN') : 'N/A';
         const litRateDisplay = formatLiteracyRate(v.literacyRate);
 
+        const rawName = v.name || v.villageName || '';
+        const vDisplayName = isHi && window.VillageHubI18n ? window.VillageHubI18n.getVillageName(rawName) : rawName;
+        const vDisplayDistrict = isHi && window.VillageHubI18n ? window.VillageHubI18n.getDistrictName(v.district) : v.district;
+        const rawBlock = v.developmentBlock || v.tehsil || 'N/A';
+        const vDisplayBlock = isHi && window.VillageHubI18n ? window.VillageHubI18n.getBlockName(rawBlock) : rawBlock;
+
+        // Numeric literacy percentage for progress bar
+        let litPct = 0;
+        const rawNum = Number(v.literacyRate);
+        if (!isNaN(rawNum)) {
+            litPct = rawNum <= 1 ? (rawNum * 100) : rawNum;
+        } else if (typeof v.literacyRate === 'string') {
+            litPct = parseFloat(v.literacyRate) || 0;
+        }
+        litPct = Math.min(100, Math.max(0, litPct));
+
         return `
-            <div class="village-item-card glass-card" data-district="${v.district}" data-id="${v.id}" onclick="showVillageDetail('${v.id}')" style="cursor:pointer;">
+            <div class="village-item-card" data-district="${v.district}" data-id="${v.id}" onclick="showVillageDetail('${v.id}')" style="cursor:pointer;">
                 <div>
                     <div class="village-header">
-                        <h3><span style="font-size:0.8em; color:var(--text-secondary); margin-right:4px;">#${v.serialNo || ''}</span> ${v.name || v.villageName}</h3>
-                        <span class="status-badge" style="background:rgba(255,255,255,0.06); color:${distColor}; border:1px solid ${distColor}40;">${v.district}</span>
+                        <h3><span style="font-size:0.8em; color:var(--text-muted); margin-right:4px;">#${v.serialNo || ''}</span> ${vDisplayName}</h3>
+                        <span class="status-badge" style="background:var(--bg-tertiary); color:${distColor}; border:1px solid ${distColor}40;">${vDisplayDistrict}</span>
                     </div>
-                    <div class="village-details" style="display:grid; grid-template-columns: 1fr 1fr; gap:0.4rem; margin-top:0.6rem; font-size:0.85rem;">
-                        <div class="detail-row"><span>Block:</span> <strong style="color:var(--text-primary);">${v.developmentBlock || v.tehsil || 'N/A'}</strong></div>
-                        <div class="detail-row"><span>Households:</span> <strong>${householdsDisplay}</strong></div>
-                        <div class="detail-row"><span>Census Pop:</span> <strong>${censusPopDisplay}</strong></div>
-                        <div class="detail-row"><span>Est. 2026 Pop:</span> <strong>${est2026Display}</strong></div>
-                        <div class="detail-row" style="grid-column: 1 / -1; display:flex; justify-content:space-between; align-items:center; background:rgba(255,255,255,0.03); padding:0.35rem 0.6rem; border-radius:6px; border:1px solid var(--glass-border); margin-top:0.25rem;">
-                            <span>Literacy Rate:</span>
-                            <strong style="color:#10b981; font-size:0.92rem;">${litRateDisplay}</strong>
+                    <div class="village-stats-grid">
+                        <div class="village-stat-box">
+                            <span class="village-stat-label">${(window.VillageHubI18n ? window.VillageHubI18n.t('village_block', 'Block') : 'Block')}</span>
+                            <span class="village-stat-val">${vDisplayBlock}</span>
+                        </div>
+                        <div class="village-stat-box">
+                            <span class="village-stat-label">${(window.VillageHubI18n ? window.VillageHubI18n.t('village_households', 'Households') : 'Households')}</span>
+                            <span class="village-stat-val">${householdsDisplay}</span>
+                        </div>
+                        <div class="village-stat-box">
+                            <span class="village-stat-label">${(window.VillageHubI18n ? window.VillageHubI18n.t('village_census_pop', 'Census Pop') : 'Census Pop')}</span>
+                            <span class="village-stat-val">${censusPopDisplay}</span>
+                        </div>
+                        <div class="village-stat-box">
+                            <span class="village-stat-label">${(window.VillageHubI18n ? window.VillageHubI18n.t('village_est_pop', 'Est. 2026 Pop') : 'Est. 2026 Pop')}</span>
+                            <span class="village-stat-val">${est2026Display}</span>
+                        </div>
+                    </div>
+                    <div class="village-literacy-box">
+                        <div class="village-literacy-row">
+                            <span>${(window.VillageHubI18n ? window.VillageHubI18n.t('village_literacy', 'Literacy Rate:') : 'Literacy Rate:')}</span>
+                            <strong>${litRateDisplay}</strong>
+                        </div>
+                        <div class="village-progress-bar" title="${isHi ? 'साक्षरता दर: ' : 'Literacy: '}${litRateDisplay}">
+                            <div class="village-progress-fill" style="width: ${litPct}%;"></div>
                         </div>
                     </div>
                 </div>
@@ -988,6 +1024,7 @@ document.addEventListener('DOMContentLoaded', () => {
             document.body.appendChild(modal);
         }
 
+        const isHi = window.VillageHubI18n ? window.VillageHubI18n.getLang() === 'hi' : false;
         const distColor = getDistrictColor(v.district);
         const householdsDisplay = v.households ? Number(v.households).toLocaleString('en-IN') : 'N/A';
         const censusPopDisplay = v.censusPopulation ? Number(v.censusPopulation).toLocaleString('en-IN') : (v.pop || 'N/A');
@@ -996,39 +1033,45 @@ document.addEventListener('DOMContentLoaded', () => {
         const hasCoords = (v.lat !== null && v.lat !== undefined && !isNaN(Number(v.lat))) &&
                           (v.lng !== null && v.lng !== undefined && !isNaN(Number(v.lng)));
 
+        const rawName = v.name || v.villageName || '';
+        const vDisplayName = isHi && window.VillageHubI18n ? window.VillageHubI18n.getVillageName(rawName) : rawName;
+        const vDisplayDistrict = isHi && window.VillageHubI18n ? window.VillageHubI18n.getDistrictName(v.district) : v.district;
+        const rawBlock = v.developmentBlock || v.tehsil || 'N/A';
+        const vDisplayBlock = isHi && window.VillageHubI18n ? window.VillageHubI18n.getBlockName(rawBlock) : rawBlock;
+
         modal.innerHTML = `
             <div class="village-detail-content">
                 <button class="village-detail-close" onclick="document.getElementById('village-detail-modal').classList.remove('active')">&times;</button>
                 <div class="village-detail-header">
-                    <h2>${v.name || v.villageName} <span style="font-size:0.6em; color:var(--text-secondary); font-weight:normal;">(S.No: ${v.serialNo || 'N/A'})</span></h2>
-                    <span class="vd-district" style="color:${distColor}; font-weight:600;">${v.district} &bull; Development Block: ${v.developmentBlock || v.tehsil || 'N/A'}</span>
+                    <h2>${vDisplayName} <span style="font-size:0.6em; color:var(--text-secondary); font-weight:normal;">(${isHi ? 'क्र.सं.' : 'S.No'}: ${v.serialNo || 'N/A'})</span></h2>
+                    <span class="vd-district" style="color:${distColor}; font-weight:600;">${vDisplayDistrict} &bull; ${isHi ? 'विकास खंड' : 'Development Block'}: ${vDisplayBlock}</span>
                 </div>
                 <div class="village-detail-grid">
-                    <div class="vd-stat-card"><div class="vd-stat-value">${censusPopDisplay}</div><div class="vd-stat-label">Census Population</div></div>
-                    <div class="vd-stat-card"><div class="vd-stat-value">${est2026Display}</div><div class="vd-stat-label">Estimated 2026 Pop</div></div>
-                    <div class="vd-stat-card"><div class="vd-stat-value">${householdsDisplay}</div><div class="vd-stat-label">Households</div></div>
-                    <div class="vd-stat-card"><div class="vd-stat-value" style="color:#10b981;">${litRateDisplay}</div><div class="vd-stat-label">Literacy Rate</div></div>
+                    <div class="vd-stat-card"><div class="vd-stat-value">${censusPopDisplay}</div><div class="vd-stat-label">${isHi ? 'जनगणना जनसंख्या' : 'Census Population'}</div></div>
+                    <div class="vd-stat-card"><div class="vd-stat-value">${est2026Display}</div><div class="vd-stat-label">${isHi ? 'अनुमानित 2026 जनसंख्या' : 'Estimated 2026 Pop'}</div></div>
+                    <div class="vd-stat-card"><div class="vd-stat-value">${householdsDisplay}</div><div class="vd-stat-label">${isHi ? 'घर (परिवार)' : 'Households'}</div></div>
+                    <div class="vd-stat-card"><div class="vd-stat-value" style="color:#10b981;">${litRateDisplay}</div><div class="vd-stat-label">${isHi ? 'साक्षरता दर' : 'Literacy Rate'}</div></div>
                 </div>
                 <div class="vd-info-section">
-                    <h4>Administrative & Census Profile</h4>
-                    <p><strong>District:</strong> ${v.district} &nbsp;|&nbsp; <strong>Development Block:</strong> ${v.developmentBlock || v.tehsil || 'N/A'} &nbsp;|&nbsp; <strong>Serial No:</strong> ${v.serialNo || 'N/A'}</p>
+                    <h4>${isHi ? 'प्रशासनिक एवं जनगणना प्रोफाइल' : 'Administrative & Census Profile'}</h4>
+                    <p><strong>${isHi ? 'जिला:' : 'District:'}</strong> ${vDisplayDistrict} &nbsp;|&nbsp; <strong>${isHi ? 'विकास खंड:' : 'Development Block:'}</strong> ${vDisplayBlock} &nbsp;|&nbsp; <strong>${isHi ? 'क्र. सं.:' : 'Serial No:'}</strong> ${v.serialNo || 'N/A'}</p>
                 </div>
                 <div class="vd-info-section">
-                    <h4>GPS Coordinates</h4>
-                    <p>${hasCoords ? ('Latitude: ' + v.lat + ', Longitude: ' + v.lng) : 'Coordinates not available for this census directory record'}</p>
+                    <h4>${isHi ? 'जीपीएस निर्देशांक' : 'GPS Coordinates'}</h4>
+                    <p>${hasCoords ? ((isHi ? 'अक्षांश: ' : 'Latitude: ') + v.lat + (isHi ? ', देशांतर: ' : ', Longitude: ') + v.lng) : (isHi ? 'इस जनगणना रिकॉर्ड के लिए निर्देशांक उपलब्ध नहीं हैं' : 'Coordinates not available for this census directory record')}</p>
                 </div>
                 ${hasCoords ? `
                 <div class="vd-info-section">
-                    <h4>Location Map</h4>
+                    <h4>${isHi ? 'स्थान का नक्शा' : 'Location Map'}</h4>
                     <div class="vd-mini-map" id="vd-mini-map"></div>
                 </div>` : `
                 <div class="vd-info-section" style="background:rgba(255,255,255,0.02); border:1px dashed var(--glass-border); padding:1rem; border-radius:8px; text-align:center; color:var(--text-secondary);">
-                    <p style="margin:0;">📍 Map view requires GPS coordinates (not part of the standard directory dataset).</p>
+                    <p style="margin:0;">📍 ${isHi ? 'नक्शा देखने के लिए जीपीएस निर्देशांक आवश्यक हैं (मानक निर्देशिका में उपलब्ध नहीं)।' : 'Map view requires GPS coordinates (not part of the standard directory dataset).'}</p>
                 </div>`}
                 <div class="vd-actions">
-                    <a href="complaint.html" class="btn btn-primary">Report Problem</a>
-                    <a href="schemes.html" class="btn btn-secondary">View Schemes</a>
-                    <a href="map.html" class="btn btn-outline">Full Map</a>
+                    <a href="complaint.html" class="btn btn-primary">${isHi ? 'समस्या दर्ज करें' : 'Report Problem'}</a>
+                    <a href="schemes.html" class="btn btn-secondary">${isHi ? 'योजनाएं देखें' : 'View Schemes'}</a>
+                    <a href="map.html" class="btn btn-outline">${isHi ? 'पूरा नक्शा' : 'Full Map'}</a>
                 </div>
             </div>
         `;
@@ -1064,11 +1107,21 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!allVillages || allVillages.length === 0) allVillages = DEFAULT_VILLAGES;
 
         const updateGrid = () => {
+            const isHi = window.VillageHubI18n ? window.VillageHubI18n.getLang() === 'hi' : false;
             const filtered = allVillages.filter(v => {
-                const vName = (v.name || v.villageName || '').toLowerCase();
+                const rawName = v.name || v.villageName || '';
+                const vName = rawName.toLowerCase();
+                const vNameHi = (window.VillageHubI18n ? window.VillageHubI18n.getVillageName(rawName) : '').toLowerCase();
                 const vDist = (v.district || '').toLowerCase();
-                const vBlock = (v.developmentBlock || v.tehsil || '').toLowerCase();
-                const matchesSearch = !query || vName.includes(query) || vDist.includes(query) || vBlock.includes(query);
+                const vDistHi = (window.VillageHubI18n ? window.VillageHubI18n.getDistrictName(v.district || '') : '').toLowerCase();
+                const rawBlock = v.developmentBlock || v.tehsil || '';
+                const vBlock = rawBlock.toLowerCase();
+                const vBlockHi = (window.VillageHubI18n ? window.VillageHubI18n.getBlockName(rawBlock) : '').toLowerCase();
+
+                const matchesSearch = !query ||
+                                      vName.includes(query) || vNameHi.includes(query) ||
+                                      vDist.includes(query) || vDistHi.includes(query) ||
+                                      vBlock.includes(query) || vBlockHi.includes(query);
                 const matchesFilter = currentFilter === 'all' ||
                                       vDist === currentFilter.toLowerCase() ||
                                       vDist.includes(currentFilter.toLowerCase());
@@ -1079,8 +1132,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 villagesGrid.innerHTML = `
                     <div class="empty-state" style="grid-column: 1/-1;">
                         <div class="empty-icon">🔍</div>
-                        <h3>No Villages Found</h3>
-                        <p>Try adjusting your search or filter criteria.</p>
+                        <h3>${isHi ? 'कोई गांव नहीं मिला' : 'No Villages Found'}</h3>
+                        <p>${isHi ? 'कृपया खोज या फ़िल्टर बदलकर दोबारा प्रयास करें।' : 'Try adjusting your search or filter criteria.'}</p>
                     </div>`;
             } else {
                 villagesGrid.innerHTML = filtered.map(renderVillageCardHTML).join('');
@@ -1088,6 +1141,7 @@ document.addEventListener('DOMContentLoaded', () => {
         };
 
         updateGrid();
+        window.addEventListener('vh_language_changed', () => updateGrid());
 
         // Load from API asynchronously and update if data is available
         getVillages().then(villages => {
@@ -1122,6 +1176,7 @@ document.addEventListener('DOMContentLoaded', () => {
             homeFeaturedGrid.innerHTML = villages.slice(0, 6).map(renderVillageCardHTML).join('');
         };
         renderFeatured(getVillagesSync());
+        window.addEventListener('vh_language_changed', () => renderFeatured(getVillagesSync()));
         getVillages().then(v => { if (v && v.length > 0) renderFeatured(v); });
     }
 
@@ -1171,15 +1226,21 @@ document.addEventListener('DOMContentLoaded', () => {
                         const lng = Number(v.lng || v.longitude);
                         if (!isNaN(lat) && !isNaN(lng) && lat !== 0 && lng !== 0) {
                             const marker = L.marker([lat, lng]).addTo(map);
+                            const isHi = window.VillageHubI18n ? window.VillageHubI18n.getLang() === 'hi' : false;
+                            const vDisplayName = isHi && window.VillageHubI18n ? window.VillageHubI18n.getVillageName(v.name || v.villageName) : (v.name || v.villageName);
+                            const vDisplayDistrict = isHi && window.VillageHubI18n ? window.VillageHubI18n.getDistrictName(v.district) : v.district;
+                            const rawBlock = v.developmentBlock || v.tehsil || '';
+                            const vDisplayBlock = isHi && window.VillageHubI18n ? window.VillageHubI18n.getBlockName(rawBlock) : rawBlock;
+
                             const popupContent = `
                                 <div class="map-popup-card" style="padding:0.4rem; min-width:200px;">
-                                    <h4 style="color:var(--accent); margin-bottom:0.25rem;">${v.name} (${v.district})</h4>
-                                    <p style="margin:0.2rem 0; font-size:0.85rem;"><strong>Tehsil:</strong> ${v.tehsil || 'Rural'}</p>
-                                    <p style="margin:0.2rem 0; font-size:0.85rem;"><strong>Census Pop:</strong> ${v.pop || v.population}</p>
-                                    <p style="margin:0.2rem 0; font-size:0.85rem;"><strong>Official Issue:</strong> ${v.focus || v.problems}</p>
-                                    <p style="margin:0.2rem 0; font-size:0.85rem;"><strong>Status:</strong> ${v.status} (${v.progress}%)</p>
+                                    <h4 style="color:var(--accent); margin-bottom:0.25rem;">${vDisplayName} (${vDisplayDistrict})</h4>
+                                    <p style="margin:0.2rem 0; font-size:0.85rem;"><strong>${isHi ? 'तहसील / ब्लॉक:' : 'Tehsil:'}</strong> ${vDisplayBlock || (isHi ? 'ग्रामीण' : 'Rural')}</p>
+                                    <p style="margin:0.2rem 0; font-size:0.85rem;"><strong>${isHi ? 'जनगणना जनसंख्या:' : 'Census Pop:'}</strong> ${v.pop || v.population}</p>
+                                    <p style="margin:0.2rem 0; font-size:0.85rem;"><strong>${isHi ? 'प्राथमिक मुद्दा:' : 'Official Issue:'}</strong> ${v.focus || v.problems || (isHi ? 'निरीक्षणाधीन' : 'Under Assessment')}</p>
+                                    <p style="margin:0.2rem 0; font-size:0.85rem;"><strong>${isHi ? 'स्थिति:' : 'Status:'}</strong> ${v.status} (${v.progress}%)</p>
                                     <div style="margin-top:0.5rem;">
-                                        <a href="javascript:void(0)" onclick="showVillageDetail('${v.id}')" style="color:var(--accent); font-weight:600; font-size:0.82rem; text-decoration:none;">View Details &rarr;</a>
+                                        <a href="javascript:void(0)" onclick="showVillageDetail('${v.id}')" style="color:var(--accent); font-weight:600; font-size:0.82rem; text-decoration:none;">${isHi ? 'विवरण देखें →' : 'View Details →'}</a>
                                     </div>
                                 </div>
                             `;
@@ -1717,7 +1778,10 @@ document.addEventListener('DOMContentLoaded', () => {
                         <td><strong>${w.title}</strong></td>
                         <td>${w.district}</td>
                         <td>${w.temperature_min || '—'} - ${w.temperature_max || '—'} °C</td>
-                        <td>${w.forecast_period || '—'}</td>
+                        <td>
+                            ${w.forecast_period || '—'}
+                            <br><span class="status-badge ${w.is_expired ? 'status-assessment' : 'status-completed'}" style="${w.is_expired ? 'background:rgba(239,68,68,0.15);color:#fca5a5;' : ''}">${w.is_expired ? 'Expired' : 'Active'}</span>
+                        </td>
                         <td><span style="font-size:0.8rem; color:${w.warnings && w.warnings !== 'None' ? '#f87171' : 'var(--text-muted)'};">${w.warnings || 'None'}</span></td>
                         <td>
                             <button class="btn btn-outline btn-sm" onclick="deleteAdminWeather('${w.id}')" style="border-color:#f87171; color:#f87171;">Delete</button>
@@ -1743,10 +1807,20 @@ document.addEventListener('DOMContentLoaded', () => {
         if (addWeatherForm) {
             addWeatherForm.addEventListener('submit', async (e) => {
                 e.preventDefault();
+                const validFromEl = document.getElementById('weather-in-validfrom');
+                const validToEl = document.getElementById('weather-in-validto');
+                const advDateEl = document.getElementById('weather-in-date');
+                const validFrom = validFromEl ? validFromEl.value : '';
+                const validTo = validToEl ? validToEl.value : '';
+                const rawPeriod = document.getElementById('weather-in-period').value;
+                const forecastPeriod = rawPeriod || ((validFrom && validTo) ? `${validFrom} to ${validTo}` : (validFrom || validTo || ''));
                 const data = {
                     district: document.getElementById('weather-in-dist').value,
                     title: document.getElementById('weather-in-title').value,
-                    forecast_period: document.getElementById('weather-in-period').value,
+                    forecast_period: forecastPeriod,
+                    valid_from: validFrom,
+                    valid_to: validTo,
+                    advisory_date: advDateEl && advDateEl.value ? advDateEl.value : null,
                     temperature_min: document.getElementById('weather-in-tmin').value,
                     temperature_max: document.getElementById('weather-in-tmax').value,
                     rainfall_info: document.getElementById('weather-in-rain').value,
@@ -1784,10 +1858,10 @@ document.addEventListener('DOMContentLoaded', () => {
                     <tr>
                         <td><strong>${s.crop_name}</strong></td>
                         <td>${s.agricultural_year}</td>
-                        <td>${s.district}</td>
-                        <td>${s.cultivated_area || '—'}</td>
-                        <td>${s.production || '—'}</td>
-                        <td>${s.yield || '—'}</td>
+                        <td>${s.district}<br><span style="font-size:0.75rem; color:var(--text-muted);">${s.geographic_level || 'District'}</span></td>
+                        <td>${s.cultivated_area ? `${s.cultivated_area} ${s.area_unit || ''}`.trim() : '—'}</td>
+                        <td>${s.production ? `${s.production} ${s.production_unit || ''}`.trim() : '—'}</td>
+                        <td>${s.yield ? `${s.yield} ${s.yield_unit || ''}`.trim() : '—'}</td>
                         <td>
                             <button class="btn btn-outline btn-sm" onclick="deleteAdminProd('${s.id}')" style="border-color:#f87171; color:#f87171;">Delete</button>
                         </td>
@@ -2263,170 +2337,640 @@ document.addEventListener('DOMContentLoaded', () => {
     // ==========================================================================
     const schemesGrid = document.getElementById('schemes-list-container');
     if (schemesGrid) {
+                const SCHEMES_HI = {
+  "SCH-01": {
+    nameHi: "प्रधानमंत्री आवास योजना - ग्रामीण (PMAY-G)",
+    deptHi: "ग्रामीण विकास मंत्रालय",
+    categoryHi: "आवास",
+    descHi: "बेघर और कच्चे मकानों में रहने वाले ग्रामीण परिवारों को बुनियादी सुविधाओं वाला पक्का मकान बनाने के लिए ₹1.20 लाख की आर्थिक सहायता।",
+    keyBenefitHi: "मकान बनाने के लिए ₹1,20,000 + मनरेगा के 90 दिन की मज़दूरी",
+    stepsHi: [
+      "ग्राम पंचायत या Awas+ मोबाइल ऐप के ज़रिए आवेदन करें",
+      "ग्राम सभा द्वारा कच्चे मकान और SECC-2011 प्राथमिकता सूची का सत्यापन",
+      "पंचायत सचिव द्वारा मौजूदा मकान और प्लॉट की जियो-टैगिंग",
+      "निर्माण की प्रगति के अनुसार 3 किस्तों में सीधे बैंक खाते में पैसा (DBT)"
+    ],
+    docsHi: ["आधार कार्ड", "बैंक पासबुक", "मनरेगा जॉब कार्ड", "ज़मीन पर कब्ज़े का दस्तावेज़ (भू-अधिकार)", "पासपोर्ट साइज़ फ़ोटो"]
+  },
+  "SCH-02": {
+    nameHi: "पीएम किसान सम्मान निधि (PM-KISAN)",
+    deptHi: "कृषि एवं किसान कल्याण मंत्रालय",
+    categoryHi: "कृषि",
+    descHi: "सभी भूमिधर किसान परिवारों के बैंक खाते में सीधे ₹2,000 की 3 बराबर किस्तों में हर साल ₹6,000 की आय सहायता।",
+    keyBenefitHi: "आधार से जुड़े बैंक खाते में सीधे हर साल ₹6,000 (DBT)",
+    stepsHi: [
+      "pmkisan.gov.in या CSC केंद्र पर आधार और खतौनी के साथ पंजीकरण करें",
+      "OTP से ई-केवाईसी (pmkisan.gov.in) या CSC पर बायोमेट्रिक से करें",
+      "लेखपाल/तहसीलदार द्वारा भूमि सीडिंग (Land Seeding) का सत्यापन",
+      "DBT भुगतान के लिए बैंक खाते का आधार-NPCI मैपिंग"
+    ],
+    docsHi: ["आधार कार्ड", "यूपी खतौनी / भूमि अभिलेख", "आधार से जुड़ा बैंक खाता", "आधार से जुड़ा मोबाइल नंबर"]
+  },
+  "SCH-03": {
+    nameHi: "जल जीवन मिशन (हर घर जल)",
+    deptHi: "पेयजल एवं स्वच्छता विभाग",
+    categoryHi: "जल एवं स्वच्छता",
+    descHi: "हर ग्रामीण घर को नल कनेक्शन (FHTC) देकर प्रति व्यक्ति प्रतिदिन 55 लीटर साफ़ पीने का पानी उपलब्ध कराना।",
+    keyBenefitHi: "हर ग्रामीण घर में मुफ़्त नल से पीने के पानी का कनेक्शन",
+    stepsHi: [
+      "ग्राम जल एवं स्वच्छता समिति (VWSC) द्वारा ग्राम कार्य योजना (VAP) बनाई जाती है",
+      "यूपी जल निगम द्वारा पाइपलाइन बिछाना और ऊंची पानी की टंकी का निर्माण",
+      "घर-घर में व्यक्तिगत नल कनेक्शन लगाया जाता है",
+      "प्रशिक्षित ग्रामीण महिलाएं फ़ील्ड टेस्टिंग किट (FTK) से पानी की गुणवत्ता जांचती हैं"
+    ],
+    docsHi: ["परिवार के मुखिया का आधार कार्ड", "बिजली का बिल या राशन कार्ड (पते का प्रमाण)", "ग्राम पंचायत में घर का स्थान"]
+  },
+  "SCH-04": {
+    nameHi: "महात्मा गांधी नरेगा (मनरेगा)",
+    deptHi: "ग्रामीण विकास मंत्रालय",
+    categoryHi: "रोज़गार",
+    descHi: "हर उस ग्रामीण परिवार को वित्तीय वर्ष में कम से कम 100 दिन के मज़दूरी वाले रोज़गार की गारंटी, जिसके वयस्क सदस्य बिना कौशल वाला शारीरिक काम करना चाहते हैं।",
+    keyBenefitHi: "साल में 100 दिन का गारंटीशुदा रोज़गार + काम देने में देरी होने पर बेरोज़गारी भत्ता",
+    stepsHi: [
+      "परिवार के विवरण और फ़ोटो के साथ ग्राम पंचायत में जॉब कार्ड के लिए आवेदन करें",
+      "आवेदन के 15 दिन के भीतर पंचायत जॉब कार्ड जारी करती है",
+      "पंचायत सचिव / ग्राम रोज़गार सेवक को काम की मांग दें",
+      "15 दिन के भीतर काम मिलता है, और मज़दूरी हर हफ़्ते DBT (ABPS) से मिलती है"
+    ],
+    docsHi: ["आधार कार्ड", "सभी वयस्क सदस्यों की पासपोर्ट साइज़ फ़ोटो", "बैंक/डाकघर की पासबुक", "राशन कार्ड"]
+  },
+  "SCH-05": {
+    nameHi: "पीएम सूर्य घर: मुफ़्त बिजली योजना",
+    deptHi: "नवीन एवं नवीकरणीय ऊर्जा मंत्रालय",
+    categoryHi: "स्वच्छ ऊर्जा",
+    descHi: "1-3 किलोवाट का रूफटॉप सोलर सिस्टम लगाने पर ₹78,000 तक की केंद्र सरकार की सब्सिडी, जिससे हर महीने 300 यूनिट तक मुफ़्त बिजली बनती है।",
+    keyBenefitHi: "₹78,000 तक की केंद्रीय सब्सिडी + ₹30,000 यूपी राज्य सब्सिडी (महीने में 300 यूनिट तक मुफ़्त बिजली)",
+    stepsHi: [
+      "pmsuryaghar.gov.in पर यूपी बिजली कंपनी (DISCOM) के खाता नंबर से पंजीकरण करें",
+      "पंजीकृत सोलर वेंडर चुनें और छत की जांच (feasibility) के लिए अनुरोध दें",
+      "वेंडर पैनल लगाता है, DISCOM जांच करके नेट मीटर लगाती है",
+      "सिस्टम चालू होने के 30 दिन के भीतर सब्सिडी सीधे बैंक खाते में आती है"
+    ],
+    docsHi: ["बिजली का बिल (UPPCL / PVVNL)", "आधार कार्ड", "बैंक पासबुक / कैंसिल चेक", "छत के स्वामित्व का दस्तावेज़"]
+  },
+  "SCH-06": {
+    nameHi: "आयुष्मान भारत — पीएम-जय (PM-JAY)",
+    deptHi: "राष्ट्रीय स्वास्थ्य प्राधिकरण",
+    categoryHi: "स्वास्थ्य",
+    descHi: "27,000 से अधिक सूचीबद्ध सरकारी और निजी अस्पतालों में भर्ती होकर इलाज के लिए हर परिवार को हर साल ₹5 लाख का स्वास्थ्य बीमा कवर।",
+    keyBenefitHi: "प्रति परिवार हर साल ₹5,00,000 तक का कैशलेस इलाज",
+    stepsHi: [
+      "beneficiary.nha.gov.in या आयुष्मान ऐप पर पात्रता जांचें",
+      "आधार OTP या आयुष्मान ऐप पर फ़ेस ऑथेंटिकेशन से ई-केवाईसी पूरी करें",
+      "मंज़ूरी के बाद तुरंत PVC आयुष्मान कार्ड डाउनलोड करें",
+      "कैशलेस इलाज के लिए किसी भी सूचीबद्ध अस्पताल के आयुष्मान मित्र डेस्क पर कार्ड दिखाएं"
+    ],
+    docsHi: ["आधार कार्ड", "राशन कार्ड (NFSA) या PM-JAY पत्र", "आधार से जुड़ा मोबाइल नंबर"]
+  },
+  "SCH-07": {
+    nameHi: "पीएम किसान मानधन योजना (PM-KMY)",
+    deptHi: "कृषि एवं किसान कल्याण मंत्रालय",
+    categoryHi: "पेंशन",
+    descHi: "छोटे और सीमांत किसानों (18-40 वर्ष) के लिए स्वैच्छिक और अंशदान वाली पेंशन योजना, जिसमें 60 वर्ष की उम्र के बाद ₹3,000 प्रति माह की तय पेंशन मिलती है।",
+    keyBenefitHi: "60 वर्ष की उम्र के बाद ₹3,000 प्रति माह की पक्की पेंशन",
+    stepsHi: [
+      "नज़दीकी CSC पर जाएं या maandhan.in पर ऑनलाइन पंजीकरण करें",
+      "आधार, PM-KISAN वाला बैंक खाता और नॉमिनी का विवरण दें",
+      "उम्र के अनुसार मासिक अंशदान (₹55 से ₹200) बैंक खाते से अपने आप कटता है",
+      "केंद्र सरकार भी उतना ही अंशदान जमा करती है; पेंशन कार्ड जारी किया जाता है"
+    ],
+    docsHi: ["आधार कार्ड", "बचत बैंक खाता / जन धन पासबुक", "यूपी भूमि स्वामित्व दस्तावेज़ (खतौनी, 2 हेक्टेयर से कम)"]
+  },
+  "SCH-08": {
+    nameHi: "स्वच्छ भारत मिशन - ग्रामीण (SBM-G चरण II)",
+    deptHi: "पेयजल एवं स्वच्छता विभाग",
+    categoryHi: "स्वच्छता",
+    descHi: "घर में शौचालय (IHHL) बनवाने पर ₹12,000 की प्रोत्साहन राशि, और गांव में ठोस व तरल कचरे के प्रबंधन से ODF Plus का दर्जा दिलाना।",
+    keyBenefitHi: "घर में शौचालय (IHHL) बनवाने पर ₹12,000 की प्रोत्साहन राशि",
+    stepsHi: [
+      "sbm.gov.in पर ऑनलाइन आवेदन करें या पंचायत सचिव को फ़ॉर्म जमा करें",
+      "ब्लॉक समन्वयक द्वारा कच्चे/बिना शौचालय की स्थिति की मौके पर जांच",
+      "लाभार्थी ट्विन-पिट सोक डिज़ाइन के साथ शौचालय बनवाता है",
+      "जियो-टैग फ़ोटो अपलोड करने पर 2 किस्तों में DBT से भुगतान"
+    ],
+    docsHi: ["आधार कार्ड", "IFSC सहित बैंक पासबुक", "पासपोर्ट साइज़ फ़ोटो", "शौचालय न होने का स्व-घोषणा पत्र"]
+  },
+  "SCH-09": {
+    nameHi: "पीएम विश्वकर्मा योजना",
+    deptHi: "सूक्ष्म, लघु एवं मध्यम उद्यम मंत्रालय",
+    categoryHi: "कौशल और आजीविका",
+    descHi: "पारंपरिक कारीगरों और शिल्पकारों (बढ़ई, लोहार, कुम्हार, राजमिस्त्री आदि) को प्रशिक्षण, ₹15,000 का टूलकिट ई-वाउचर और 5% ब्याज पर ₹3 लाख तक का बिना गारंटी का ऋण।",
+    keyBenefitHi: "मुफ़्त कौशल प्रशिक्षण + ₹500/दिन वजीफ़ा + ₹15,000 का टूलकिट वाउचर + 5% पर ₹3 लाख तक का ऋण",
+    stepsHi: [
+      "आधार, मोबाइल और अपने काम (ट्रेड) की श्रेणी के साथ CSC पर पंजीकरण करें",
+      "तीन स्तर पर सत्यापन: ग्राम पंचायत / शहरी निकाय → ज़िला → राष्ट्रीय",
+      "5-7 दिन का बुनियादी कौशल प्रशिक्षण, ₹500/दिन वजीफ़े के साथ",
+      "₹15,000 का टूलकिट ई-वाउचर पाएं और उद्यम विकास ऋण के लिए आवेदन करें"
+    ],
+    docsHi: ["आधार कार्ड", "आधार से जुड़ा मोबाइल नंबर", "बैंक पासबुक", "राशन कार्ड", "पारंपरिक काम का स्व-घोषणा पत्र"]
+  },
+  "SCH-10": {
+    nameHi: "प्रधानमंत्री फसल बीमा योजना (PMFBY)",
+    deptHi: "कृषि एवं किसान कल्याण मंत्रालय",
+    categoryHi: "कृषि और बीमा",
+    descHi: "सूखा, बाढ़, कीट और बेमौसम बारिश जैसी प्राकृतिक आपदाओं से फसल के नुकसान का व्यापक बीमा। प्रीमियम खरीफ में 2%, रबी में 1.5% और वाणिज्यिक/बागवानी फसलों में 5%।",
+    keyBenefitHi: "सिर्फ़ 1.5% से 2% प्रीमियम पर फसल नुकसान का पूरा बीमित राशि दावा",
+    stepsHi: [
+      "बैंक के ज़रिए जुड़ें (ऋण लेने वाले किसान अपने आप जुड़ जाते हैं, जब तक मना न करें) या pmfby.gov.in / CSC पर पंजीकरण करें",
+      "अंतिम तिथि से पहले लेखपाल / पटवारी से बुवाई प्रमाण पत्र जमा करें",
+      "ओलावृष्टि, जलभराव जैसे स्थानीय नुकसान की सूचना 72 घंटे के भीतर क्रॉप इंश्योरेंस ऐप से दें",
+      "बीमा कंपनी और कृषि विभाग आकलन करते हैं; दावे की राशि सीधे बैंक खाते में आती है"
+    ],
+    docsHi: ["आधार कार्ड", "बैंक पासबुक", "यूपी खतौनी / खसरा भूमि अभिलेख", "लेखपाल से बुवाई प्रमाण पत्र (बोवाई प्रमाण पत्र)", "बटाईदार हों तो किराये/पट्टे का समझौता"]
+  },
+  "SCH-11": {
+    nameHi: "मुख्यमंत्री कन्या सुमंगला योजना",
+    deptHi: "महिला एवं बाल विकास विभाग, उत्तर प्रदेश",
+    categoryHi: "स्वास्थ्य एवं कल्याण",
+    descHi: "उत्तर प्रदेश में बालिकाओं के जन्म से लेकर उच्च शिक्षा तक 6 अलग-अलग चरणों में कुल ₹15,000 की वित्तीय सहायता व प्रोत्साहन राशि।",
+    keyBenefitHi: "बालिका के जन्म से लेकर कॉलेज तक 6 किस्तों में कुल ₹15,000 का अनुदान",
+    stepsHi: [
+      "mksy.up.gov.in पोर्टल पर बालिका के जन्म प्रमाण पत्र और माता-पिता के आधार के साथ पंजीकरण करें",
+      "बालिका की वर्तमान उम्र और कक्षा के अनुसार उपयुक्त श्रेणी का चयन करें",
+      "ब्लॉक विकास अधिकारी (BDO) या एसडीएम 15 दिन के भीतर आवेदन का सत्यापन करते हैं",
+      "स्वीकृति के बाद किस्त सीधे माता या बालिका के संयुक्त बैंक खाते में DBT द्वारा आती है"
+    ],
+    docsHi: [
+      "बालिका का जन्म प्रमाण पत्र",
+      "माता-पिता का आधार कार्ड",
+      "पारिवारिक आय प्रमाण पत्र (वार्षिक आय ₹3 लाख से कम)",
+      "IFSC सहित बैंक पासबुक",
+      "स्कूल/कॉलेज में प्रवेश का प्रमाण पत्र"
+    ]
+  },
+  "SCH-12": {
+    nameHi: "यूपी ग्रामीण सड़क योजना (PMGSY) एवं गड्ढा रिपोर्टिंग",
+    deptHi: "लोक निर्माण विभाग (PWD) एवं ग्रामीण सड़क विकास एजेंसी",
+    categoryHi: "आवास एवं सड़कें",
+    descHi: "गांवों को पक्की बारहमासी सड़कों से जोड़ना और 'मेरी सड़क' व जनसुनवाई पोर्टल के ज़रिए सड़क मरम्मत व गड्ढों की शिकायत का त्वरित समाधान।",
+    keyBenefitHi: "पक्की डामर सड़क संपर्क + ज़िला इंजीनियर स्तर पर शिकायत निवारण",
+    stepsHi: [
+      "क्षतिग्रस्त संपर्क मार्ग या गड्ढे की जगह का पता और फ़ोटो लें",
+      "मेरी सड़क मोबाइल ऐप डाउनलोड करें या UP जनसुनवाई पोर्टल पर शिकायत दर्ज करें",
+      "गांव से जुड़ने वाले सड़क मार्ग के नाम के साथ जियो-टैग फ़ोटो अपलोड करें",
+      "पीडब्ल्यूडी के अधिशासी अभियंता 7 दिन के भीतर मौके का निरीक्षण करते हैं",
+      "PMGSY रखरखाव बजट के तहत सड़क की मरम्मत की जाती है"
+    ],
+    docsHi: [
+      "सड़क का सटीक स्थान और गांव का नाम",
+      "टूटी सड़क या गड्ढे की साफ़ फ़ोटो",
+      "शिकायतकर्ता का नाम और संपर्क नंबर"
+    ]
+  }
+};
+
         const GOVT_SCHEMES = [
-            {
-                id: "SCH-01", name: "Jal Jeevan Mission (Har Ghar Jal)", category: "Water",
-                dept: "Ministry of Jal Shakti & UP Namami Gange Dept",
-                desc: "Provides functional household tap connection (FHTC) delivering 55 litres of clean, tested drinking water per person per day to every rural home in UP.",
-                benefit: "Free piped RO/Tested Tap Water Connection + Underground Pipeline in Village",
-                steps: ["Verify if village pipeline infrastructure survey is completed under Gram Panchayat Jal Samiti.", "Submit household tap connection request form to Village Pradhan / Panchayat Secretary.", "Provide Aadhaar card and house address proof to Gram Panchayat Field Operator.", "Jal Samiti inspects house line and installs official water meter & tap connection free of cost."],
-                docs: ["Aadhaar Card", "Ration Card", "Electricity Bill / House Address Proof", "Mobile Number"],
-                link: "https://ejaljeevanmission.gov.in/"
-            },
-            {
-                id: "SCH-02", name: "Pradhan Mantri Gramin Awas Yojana (PMAY-G)", category: "Housing",
-                dept: "Ministry of Rural Development & UP Gram Vikas Dept",
-                desc: "Financial assistance to Kutcha and homeless rural households to construct a 25 sq.m disaster-resilient Pucca house with hygienic kitchen and toilet.",
-                benefit: "\u20B91,20,000 Direct Financial Subsidy in 3 installments + \u20B912,000 Toilet Subsidy + 90 days MGNREGA wages",
-                steps: ["Check name in SECC Census Socio-Economic Household survey list at Gram Sabha office.", "Fill PMAY-G application form at local Jan Seva Kendra (CSC) or BDO office.", "Geo-tag existing Kutcha house photograph with Block Development Officer (BDO).", "Amount credited directly into Aadhaar-seeded bank account in 3 stages during construction."],
-                docs: ["Aadhaar Card", "Bank Passbook (Aadhaar Seeded)", "Job Card Number", "Land Revenue Record / Khatauni", "Passport Photo"],
-                link: "https://pmayg.nic.in/"
-            },
-            {
-                id: "SCH-03", name: "PM Kisan Samman Nidhi Yojana", category: "Farmers",
-                dept: "Ministry of Agriculture & UP Agriculture Department",
-                desc: "Income support scheme providing direct bank transfer to all landholding farmer families across Western UP to meet agricultural input needs.",
-                benefit: "\u20B96,000 per year transferred in 3 equal installments of \u20B92,000 directly to bank account",
-                steps: ["Register online at PM-Kisan Portal (pmkisan.gov.in) or visit nearest Jan Seva Kendra.", "Upload UP Land Khatauni (Khasra/Khatauni details) verifying farmland ownership.", "Complete mandatory e-KYC via Aadhaar OTP or Biometric at CSC kiosk.", "Tehsildar & District Agriculture Officer verify land records for direct disbursement."],
-                docs: ["Aadhaar Card", "UP Farmland Khatauni / Khasra Copy", "Aadhaar Linked Bank Passbook", "Active Mobile Number"],
-                link: "https://pmkisan.gov.in/"
-            },
-            {
-                id: "SCH-04", name: "PM Surya Ghar: Muft Bijli & PM-KUSUM Solar Pump", category: "Solar",
-                dept: "Ministry of New & Renewable Energy (MNRE) & UPNEDA",
-                desc: "Subsidy for rural rooftop solar panels and off-grid solar agriculture pumpsets to eliminate electricity bills and power tube wells.",
-                benefit: "Up to \u20B978,000 central subsidy for rooftop solar + up to 60% subsidy on Solar Agriculture Irrigation Pumps",
-                steps: ["Apply online at pmsuryaghar.gov.in portal selecting PVVNL electricity distribution company.", "Technical feasibility approval granted by DISCOM within 15 working days.", "Empaneled vendor installs solar system / solar pump set at household / farm.", "Net meter installation & inspection, subsidy credited to bank account within 30 days."],
-                docs: ["Electricity Connection Consumer ID", "Aadhaar Card", "Bank Passbook", "Roof / Pump Site Photo"],
-                link: "https://pmsuryaghar.gov.in/"
-            },
-            {
-                id: "SCH-05", name: "MGNREGA Rural Employment Guarantee", category: "Employment",
-                dept: "Ministry of Rural Development & UP Gram Vikas Vibhag",
-                desc: "Guarantees 100 days of wage employment in a financial year to every rural household whose adult members volunteer to do unskilled manual work.",
-                benefit: "100 Days Guaranteed Wage Employment + Direct Daily Payment into Bank Account @ State Wage Rate",
-                steps: ["Submit written application for Job Card to Gram Panchayat Secretary / Rozgar Sewak.", "Gram Panchayat verifies adult family members and issues MGNREGA Job Card within 15 days.", "Submit work request form specifying preferred dates for village infrastructure work.", "Work assigned within 5 km radius of village; wages directly transferred weekly into bank."],
-                docs: ["Aadhaar Card of all adult members", "Bank Account Details", "Passport Size Photograph"],
-                link: "https://nrega.nic.in/"
-            },
-            {
-                id: "SCH-06", name: "Swachh Bharat Mission Gramin (IHHL Toilet & Amrit Sarovar)", category: "Water",
-                dept: "UP Panchayati Raj Department & SBM-G",
-                desc: "Incentive for constructing individual household latrines (IHHL) and village solid/liquid waste segregation centers and pond rejuvenation.",
-                benefit: "\u20B912,000 Financial Assistance for Household Toilet Construction",
-                steps: ["Apply at sbm.gov.in or submit application to Gram Panchayat Secretary.", "Gram Pradhan inspects site and approves construction plan.", "Complete toilet construction with dual-pit leach system.", "Geo-tag completed toilet photo to receive \u20B912,000 direct bank transfer."],
-                docs: ["Aadhaar Card", "Bank Passbook", "Mobile Number", "Constructed Toilet Geo-Tagged Photo"],
-                link: "https://sbm.gov.in/"
-            },
-            {
-                id: "SCH-07", name: "Ayushman Bharat UP (PM-JAY Health Card)", category: "Health",
-                dept: "National Health Authority & UP State Health Agency",
-                desc: "World's largest health insurance scheme providing cashless secondary and tertiary hospitalization treatment at impaneled government & private hospitals.",
-                benefit: "\u20B95,00,000 Free Cashless Medical Health Cover per family per year",
-                steps: ["Check eligibility on beneficiary.nha.gov.in using Aadhaar number or Ration Card number.", "Visit nearby District Hospital, Community Health Center (CHC), or CSC Jan Seva Kendra.", "Authenticate identity via Aadhaar OTP or Biometric scan with Ayushman Mitra.", "Download and print Ayushman Golden Card for instant cashless hospital treatment."],
-                docs: ["Aadhaar Card", "Ration Card / Family ID", "Mobile Number"],
-                link: "https://beneficiary.nha.gov.in/"
-            },
-            {
-                id: "SCH-08", name: "PM Vishwakarma & UP ODOP Artisan Scheme", category: "Employment",
-                dept: "Ministry of MSME & UP Micro, Small & Medium Enterprises Dept",
-                desc: "End-to-end support for traditional village artisans, carpenters, blacksmiths, potters, masons, and weavers in Western UP.",
-                benefit: "\u20B915,000 Free Toolkit e-Voucher + Collateral-free Credit up to \u20B93,00,000 @ 5% interest rate + Skill Stipend",
-                steps: ["Register at pmvishwakarma.gov.in via nearest CSC center with trade details.", "3-Step verification: Gram Panchayat level -> District Implementation Committee -> Screening.", "Complete 5-7 days basic skill training with \u20B9500/day daily stipend.", "Receive \u20B915,000 toolkit voucher and eligibility for 1st tranche loan of \u20B91,00,000."],
-                docs: ["Aadhaar Card", "Bank Account Passbook", "Skill/Trade Photo", "Active Mobile Number"],
-                link: "https://pmvishwakarma.gov.in/"
-            },
-            {
-                id: "SCH-09", name: "UP Mukhyamantri Kanya Sumangala Yojana", category: "Health",
-                dept: "UP Women and Child Development Department",
-                desc: "Financial assistance program to support girl child education, vaccination, and prevent child marriage across Uttar Pradesh.",
-                benefit: "Total \u20B915,000 Financial Grant in 6 installments from birth to college admission",
-                steps: ["Apply online at mksy.up.gov.in portal within specified timeframe after birth/admission.", "Upload birth certificate, immunization record, or school admission proof.", "Verification by Block Development Officer (BDO) / District Programme Officer (DPO).", "Installment directly credited to mother's or girl child's bank account."],
-                docs: ["Mother/Father Aadhaar Card", "Girl Child Birth Certificate", "Bank Passbook", "Family Income Certificate (<\u20B93 Lakh)"],
-                link: "https://mksy.up.gov.in/"
-            },
-            {
-                id: "SCH-10", name: "UP Gramin Sadak (PMGSY) & Pothole Reporting", category: "Housing",
-                dept: "UP Public Works Department (PWD) & Rural Roads Development Agency",
-                desc: "All-weather road connectivity to unconnected rural habitations and grievance reporting for village road repairs.",
-                benefit: "Bituminous All-Weather Road Connectivity + Direct Grievance Escalation to District Engineer",
-                steps: ["Report damaged village road or missing connectivity on Meri Sadak Mobile App or Village Hub Complaint Portal.", "Include GPS location, road stretch details, and photos of potholes/damage.", "Executive Engineer PWD inspects road stretch within 7 days.", "Sanction and repair executed under PMGSY maintenance budget."],
-                docs: ["Location/Village Details", "Road Photograph", "Complainant Contact Details"],
-                link: "https://pmgsy.nic.in/"
+        {
+                "id": "SCH-01",
+                "nameEn": "Pradhan Mantri Gramin Awas Yojana (PMAY-G)",
+                "nameHi": "",
+                "category": "Housing",
+                "categoryEn": "Housing",
+                "categoryHi": "",
+                "deptEn": "Ministry of Rural Development & UP Gram Vikas Dept",
+                "deptHi": "",
+                "descEn": "Financial assistance to Kutcha and homeless rural households to construct a 25 sq.m disaster-resilient Pucca house with hygienic kitchen and toilet.",
+                "descHi": "",
+                "keyBenefitEn": "₹1,20,000 Direct Financial Subsidy in 3 installments + ₹12,000 Toilet Subsidy + 90 days MGNREGA wages",
+                "keyBenefitHi": "",
+                "stepsEn": [
+                        "Check name in SECC Census Socio-Economic Household survey list at Gram Sabha office.",
+                        "Fill PMAY-G application form at local Jan Seva Kendra (CSC) or BDO office.",
+                        "Geo-tag existing Kutcha house photograph with Block Development Officer (BDO).",
+                        "Amount credited directly into Aadhaar-seeded bank account in 3 stages during construction."
+                ],
+                "stepsHi": [],
+                "docsEn": [
+                        "Aadhaar Card",
+                        "Bank Passbook (Aadhaar Seeded)",
+                        "Job Card Number",
+                        "Land Revenue Record / Khatauni",
+                        "Passport Photo"
+                ],
+                "docsHi": [],
+                "link": "https://pmayg.nic.in/"
+        },
+        {
+                "id": "SCH-02",
+                "nameEn": "PM Kisan Samman Nidhi Yojana",
+                "nameHi": "",
+                "category": "Farmers",
+                "categoryEn": "Farmers",
+                "categoryHi": "",
+                "deptEn": "Ministry of Agriculture & UP Agriculture Department",
+                "deptHi": "",
+                "descEn": "Direct income support of ₹6,000 annually to all landholder farmer families across India, paid in 3 four-monthly tranches directly to bank accounts.",
+                "descHi": "",
+                "keyBenefitEn": "₹6,000 per year transferred in 3 equal installments of ₹2,000 directly to bank account",
+                "keyBenefitHi": "",
+                "stepsEn": [
+                        "Visit PM-KISAN portal (pmkisan.gov.in) or visit nearest CSC/Jan Seva Kendra.",
+                        "Submit online registration using Aadhaar number and registered mobile number.",
+                        "Provide UP Revenue land Khatauni / Khasra details showing land ownership.",
+                        "Complete mandatory eKYC through Aadhaar OTP or Biometric verification at CSC."
+                ],
+                "stepsHi": [],
+                "docsEn": [
+                        "Aadhaar Card",
+                        "Bank Account Passbook (NPCI Mapped)",
+                        "UP Bhulekh Land Records (Khatauni)",
+                        "Active Mobile Number"
+                ],
+                "docsHi": [],
+                "link": "https://pmkisan.gov.in/"
+        },
+        {
+                "id": "SCH-03",
+                "nameEn": "Jal Jeevan Mission (Har Ghar Jal)",
+                "nameHi": "",
+                "category": "Water",
+                "categoryEn": "Water",
+                "categoryHi": "",
+                "deptEn": "Ministry of Jal Shakti & UP Namami Gange Dept",
+                "deptHi": "",
+                "descEn": "Provides functional household tap connection (FHTC) delivering 55 litres of clean, tested drinking water per person per day to every rural home in UP.",
+                "descHi": "",
+                "keyBenefitEn": "Free piped RO/Tested Tap Water Connection + Underground Pipeline in Village",
+                "keyBenefitHi": "",
+                "stepsEn": [
+                        "Verify if village pipeline infrastructure survey is completed under Gram Panchayat Jal Samiti.",
+                        "Submit household tap connection request form to Village Pradhan / Panchayat Secretary.",
+                        "Provide Aadhaar card and house address proof to Gram Panchayat Field Operator.",
+                        "Jal Samiti inspects house line and installs official water meter & tap connection free of cost."
+                ],
+                "stepsHi": [],
+                "docsEn": [
+                        "Aadhaar Card",
+                        "Ration Card",
+                        "Electricity Bill / House Address Proof",
+                        "Mobile Number"
+                ],
+                "docsHi": [],
+                "link": "https://ejaljeevanmission.gov.in/"
+        },
+        {
+                "id": "SCH-04",
+                "nameEn": "MGNREGA Rural Employment Guarantee",
+                "nameHi": "",
+                "category": "Employment",
+                "categoryEn": "Employment",
+                "categoryHi": "",
+                "deptEn": "Ministry of Rural Development & UP Gram Vikas Vibhag",
+                "deptHi": "",
+                "descEn": "Guarantees 100 days of wage employment in a financial year to every rural household whose adult members volunteer to do unskilled manual work.",
+                "descHi": "",
+                "keyBenefitEn": "100 Days Guaranteed Wage Employment + Direct Daily Payment into Bank Account @ State Wage Rate",
+                "keyBenefitHi": "",
+                "stepsEn": [
+                        "Submit Job Card application at local Gram Panchayat office with family photos and address proof.",
+                        "Gram Panchayat issues verified MGNREGA Job Card within 15 days of application.",
+                        "Submit written work requisition form to Gram Rozgar Sewak or Pradhan.",
+                        "Work allotted within 5 km of village within 15 days; wages credited weekly via DBT."
+                ],
+                "stepsHi": [],
+                "docsEn": [
+                        "Aadhaar Card",
+                        "Family Ration Card",
+                        "Bank / Post Office Account Passbook",
+                        "2 Passport-size Photos"
+                ],
+                "docsHi": [],
+                "link": "https://nrega.nic.in/"
+        },
+        {
+                "id": "SCH-05",
+                "nameEn": "PM Surya Ghar: Muft Bijli & PM-KUSUM Solar Pump",
+                "nameHi": "",
+                "category": "Solar",
+                "categoryEn": "Solar",
+                "categoryHi": "",
+                "deptEn": "Ministry of New & Renewable Energy (MNRE) & UPNEDA",
+                "deptHi": "",
+                "descEn": "Provides direct subsidy for grid-connected rooftop solar units (up to 300 units free monthly electricity) and subsidized solar agriculture pumps.",
+                "descHi": "",
+                "keyBenefitEn": "Up to ₹78,000 central subsidy for rooftop solar + up to 60% subsidy on Solar Agriculture Irrigation Pumps",
+                "keyBenefitHi": "",
+                "stepsEn": [
+                        "Register at National Portal (pmsuryaghar.gov.in) with UP DISCOM Electricity Consumer Number.",
+                        "Submit application and choose UPNEDA-empaneled vendor for rooftop installation.",
+                        "Vendor installs system and submits commissioning report to local DISCOM office.",
+                        "DISCOM inspects net meter installation; DBT subsidy credited to bank account within 30 days."
+                ],
+                "stepsHi": [],
+                "docsEn": [
+                        "Electricity Bill (UPPCL PVVNL)",
+                        "Aadhaar Card",
+                        "Bank Account Passbook / Cancelled Cheque",
+                        "Roof/Land Ownership Document"
+                ],
+                "docsHi": [],
+                "link": "https://pmsuryaghar.gov.in/"
+        },
+        {
+                "id": "SCH-06",
+                "nameEn": "Ayushman Bharat UP (PM-JAY Health Card)",
+                "nameHi": "",
+                "category": "Health",
+                "categoryEn": "Health",
+                "categoryHi": "",
+                "deptEn": "National Health Authority & UP State Health Agency",
+                "deptHi": "",
+                "descEn": "Provides secondary and tertiary hospitalization cover up to ₹5 lakh per year per family across empaneled public and private hospitals across India.",
+                "descHi": "",
+                "keyBenefitEn": "₹5,00,000 Free Cashless Medical Health Cover per family per year",
+                "keyBenefitHi": "",
+                "stepsEn": [
+                        "Check family eligibility on PM-JAY Beneficiary Portal (beneficiary.nha.gov.in) using Ration Card or Aadhaar.",
+                        "Visit nearest CSC center, Community Health Centre (CHC), or empaneled hospital Ayushman desk.",
+                        "Complete biometric or OTP-based Aadhaar eKYC verification with Arogya Mitra.",
+                        "Download and print PVC Ayushman Golden Card for instant cashless hospital admissions."
+                ],
+                "stepsHi": [],
+                "docsEn": [
+                        "Aadhaar Card",
+                        "UP Ration Card (NFSA List)",
+                        "Mobile Number Linked to Aadhaar"
+                ],
+                "docsHi": [],
+                "link": "https://beneficiary.nha.gov.in/"
+        },
+        {
+                "id": "SCH-07",
+                "nameEn": "PM Kisan Maandhan Yojana (PM-KMY)",
+                "nameHi": "",
+                "category": "Farmers",
+                "categoryEn": "Farmers",
+                "categoryHi": "",
+                "deptEn": "Ministry of Agriculture & Farmers Welfare",
+                "deptHi": "",
+                "descEn": "Voluntary and contributory pension scheme for small and marginal farmers (18-40 yrs) providing ₹3,000/month assured pension after age 60.",
+                "descHi": "",
+                "keyBenefitEn": "₹3,000/month assured pension after 60 years of age",
+                "keyBenefitHi": "",
+                "stepsEn": [
+                        "Visit nearest CSC or register online at maandhan.in",
+                        "Provide Aadhaar, PM-KISAN bank account, and nominee details",
+                        "Monthly contribution (₹55 - ₹200 based on age) auto-debited from bank",
+                        "Equal contribution matched by Central Government; pension card issued"
+                ],
+                "stepsHi": [],
+                "docsEn": [
+                        "Aadhaar Card",
+                        "Savings Bank Account / Jan Dhan Passbook",
+                        "UP Land Ownership Document (Khatauni < 2 hectares)"
+                ],
+                "docsHi": [],
+                "link": "https://maandhan.in/"
+        },
+        {
+                "id": "SCH-08",
+                "nameEn": "Swachh Bharat Mission Gramin (IHHL Toilet & Amrit Sarovar)",
+                "nameHi": "",
+                "category": "Water",
+                "categoryEn": "Water",
+                "categoryHi": "",
+                "deptEn": "UP Panchayati Raj Department & SBM-G",
+                "deptHi": "",
+                "descEn": "Incentive assistance for constructing Individual Household Latrines (IHHL) and village rejuvenation under Amrit Sarovar conservation.",
+                "descHi": "",
+                "keyBenefitEn": "₹12,000 Financial Assistance for Household Toilet Construction",
+                "keyBenefitHi": "",
+                "stepsEn": [
+                        "Apply online on SBM-G portal (sbm.gov.in) or submit application form to Gram Panchayat Secretary.",
+                        "Assistant Development Officer (Panchayat) conducts physical verification of applicant household.",
+                        "Construct twin-pit pour-flush toilet as per approved technical specifications.",
+                        "Upload geo-tagged photograph of completed toilet to receive ₹12,000 direct benefit transfer."
+                ],
+                "stepsHi": [],
+                "docsEn": [
+                        "Aadhaar Card",
+                        "Bank Account Passbook (IFSC verified)",
+                        "Ration Card",
+                        "Photograph of Household Before Construction"
+                ],
+                "docsHi": [],
+                "link": "https://sbm.gov.in/"
+        },
+        {
+                "id": "SCH-09",
+                "nameEn": "PM Vishwakarma & UP ODOP Artisan Scheme",
+                "nameHi": "",
+                "category": "Employment",
+                "categoryEn": "Employment",
+                "categoryHi": "",
+                "deptEn": "Ministry of MSME & UP Micro, Small & Medium Enterprises Dept",
+                "deptHi": "",
+                "descEn": "End-to-end support to traditional village artisans, weavers, carpenters, blacksmiths, masons with skills training, digital transaction incentives, and credit support.",
+                "descHi": "",
+                "keyBenefitEn": "₹15,000 Free Toolkit e-Voucher + Collateral-free Credit up to ₹3,00,000 @ 5% interest rate + Skill Stipend",
+                "keyBenefitHi": "",
+                "stepsEn": [
+                        "Register at CSC Center under PM Vishwakarma portal with Aadhaar and trade category declaration.",
+                        "Three-stage verification: Gram Panchayat Pradhan/Secretary level, District Committee, and National level.",
+                        "Undergo 5-7 days basic skill training with ₹500 daily stipend provided.",
+                        "Receive ₹15,000 e-voucher for modern toolkits + apply for collateral-free loan at 5% interest."
+                ],
+                "stepsHi": [],
+                "docsEn": [
+                        "Aadhaar Card",
+                        "Mobile Number Linked to Aadhaar",
+                        "Bank Account Passbook",
+                        "Ration Card",
+                        "Trade/Craft Skill Self-Declaration"
+                ],
+                "docsHi": [],
+                "link": "https://pmvishwakarma.gov.in/"
+        },
+        {
+                "id": "SCH-10",
+                "nameEn": "Pradhan Mantri Fasal Bima Yojana (PMFBY)",
+                "nameHi": "",
+                "category": "Farmers",
+                "categoryEn": "Farmers",
+                "categoryHi": "",
+                "deptEn": "Ministry of Agriculture & Farmers Welfare",
+                "deptHi": "",
+                "descEn": "Comprehensive crop insurance against non-preventable natural risks (drought, flood, pests, unseasonal rain) at nominal premium of 2% (Kharif), 1.5% (Rabi), and 5% (Commercial/Horticultural crops).",
+                "descHi": "",
+                "keyBenefitEn": "Full sum insured claim for crop loss at just 1.5% to 2% premium",
+                "keyBenefitHi": "",
+                "stepsEn": [
+                        "Opt-in through bank (loanee farmers auto-enrolled unless opted out) or register on pmfby.gov.in / CSC",
+                        "Submit sowing certificate from Lekhpal / Patwari before cutoff date",
+                        "In case of localized damage (hailstorm, waterlogging), report within 72 hours via Crop Insurance App",
+                        "Assessment by insurance company & Agriculture Dept; claim credited directly to bank"
+                ],
+                "stepsHi": [],
+                "docsEn": [
+                        "Aadhaar Card",
+                        "Bank Passbook",
+                        "UP Khatauni / Khasra land record",
+                        "Sowing Certificate (Bovai Praman Patra) from Lekhpal",
+                        "Rent/Tenancy agreement if sharecropper"
+                ],
+                "docsHi": [],
+                "link": "https://pmfby.gov.in/"
+        },
+        {
+                "id": "SCH-11",
+                "nameEn": "UP Mukhyamantri Kanya Sumangala Yojana",
+                "nameHi": "",
+                "category": "Health",
+                "categoryEn": "Health",
+                "categoryHi": "",
+                "deptEn": "UP Women and Child Development Department",
+                "deptHi": "",
+                "descEn": "Financial security and incentive scheme for girl children in UP, providing conditional cash transfers across 6 key developmental milestones.",
+                "descHi": "",
+                "keyBenefitEn": "Total ₹15,000 Financial Grant in 6 installments from birth to college admission",
+                "keyBenefitHi": "",
+                "stepsEn": [
+                        "Register on MKSY portal (mksy.up.gov.in) with girl child birth certificate and parents' Aadhaar.",
+                        "Select the applicable stage/category based on child's current age/education level.",
+                        "Block Development Officer (BDO) or SDM conducts verification of application within 15 days.",
+                        "Installment credited directly into mother's or girl child's joint bank account via DBT."
+                ],
+                "stepsHi": [],
+                "docsEn": [
+                        "Girl Child Birth Certificate",
+                        "Parents' Aadhaar Card",
+                        "Annual Income Certificate (< ₹3 Lakh)",
+                        "Bank Passbook with IFSC",
+                        "School Admission Certificate (for education stages)"
+                ],
+                "docsHi": [],
+                "link": "https://mksy.up.gov.in/"
+        },
+        {
+                "id": "SCH-12",
+                "nameEn": "UP Gramin Sadak (PMGSY) & Pothole Reporting",
+                "nameHi": "",
+                "category": "Housing",
+                "categoryEn": "Housing",
+                "categoryHi": "",
+                "deptEn": "UP Public Works Department (PWD) & Rural Roads Development Agency",
+                "deptHi": "",
+                "descEn": "Connects habitations through all-weather roads and provides citizen grievance tracking for pothole repair and road maintenance under Meri Sadak.",
+                "descHi": "",
+                "keyBenefitEn": "Bituminous All-Weather Road Connectivity + Direct Grievance Escalation to District Engineer",
+                "keyBenefitHi": "",
+                "stepsEn": [
+                        "Identify damaged village link road or pothole location on Google Maps / GPS.",
+                        "Download official Meri Sadak mobile app or lodge complaint on UP Jansunwai Portal.",
+                        "Upload geo-tagged road photo with exact road stretch name connecting to village.",
+                        "Executive Engineer PWD inspects road stretch within 7 days.",
+                        "Sanction and repair executed under PMGSY maintenance budget."
+                ],
+                "stepsHi": [],
+                "docsEn": [
+                        "Location/Village Details",
+                        "Road Photograph",
+                        "Complainant Contact Details"
+                ],
+                "docsHi": [],
+                "link": "https://pmgsy.nic.in/"
+        }
+];
+
+        // Join SCHEMES_HI with GOVT_SCHEMES by id
+        GOVT_SCHEMES.forEach(s => {
+            if (SCHEMES_HI[s.id]) {
+                const hi = SCHEMES_HI[s.id];
+                s.nameHi = hi.nameHi || s.nameHi || '';
+                s.deptHi = hi.deptHi || s.deptHi || '';
+                s.categoryHi = hi.categoryHi || s.categoryHi || '';
+                s.descHi = hi.descHi || s.descHi || '';
+                s.keyBenefitHi = hi.keyBenefitHi || s.keyBenefitHi || '';
+                s.stepsHi = (hi.stepsHi && hi.stepsHi.length > 0) ? hi.stepsHi : (s.stepsHi || []);
+                s.docsHi = (hi.docsHi && hi.docsHi.length > 0) ? hi.docsHi : (s.docsHi || []);
             }
-        ];
+        });
 
         let activeCategory = 'all';
         let searchQuery = '';
 
         const renderSchemes = () => {
+            const isHi = window.VillageHubI18n && window.VillageHubI18n.getLang() === 'hi';
             const filtered = GOVT_SCHEMES.filter(s => {
-                const matchesCat = activeCategory === 'all' || s.category.toLowerCase() === activeCategory.toLowerCase();
+                const sName = (isHi && s.nameHi && s.nameHi.trim() !== '') ? s.nameHi : (s.nameEn || s.name || '');
+                const sDesc = (isHi && s.descHi && s.descHi.trim() !== '') ? s.descHi : (s.descEn || s.desc || '');
+                const sBenefit = (isHi && s.keyBenefitHi && s.keyBenefitHi.trim() !== '') ? s.keyBenefitHi : (s.keyBenefitEn || s.benefit || '');
+                const sDept = (isHi && s.deptHi && s.deptHi.trim() !== '') ? s.deptHi : (s.deptEn || s.dept || '');
+                const matchesCat = activeCategory === 'all' || (s.category || '').toLowerCase() === activeCategory.toLowerCase();
                 const matchesSearch = searchQuery === '' ||
-                    s.name.toLowerCase().includes(searchQuery) ||
-                    s.desc.toLowerCase().includes(searchQuery) ||
-                    s.benefit.toLowerCase().includes(searchQuery) ||
-                    s.dept.toLowerCase().includes(searchQuery);
+                    sName.toLowerCase().includes(searchQuery) ||
+                    sDesc.toLowerCase().includes(searchQuery) ||
+                    sBenefit.toLowerCase().includes(searchQuery) ||
+                    sDept.toLowerCase().includes(searchQuery);
                 return matchesCat && matchesSearch;
             });
 
             if (filtered.length === 0) {
                 schemesGrid.innerHTML = `
                     <div class="empty-state" style="grid-column: 1/-1;">
-                        <div class="empty-icon">🔍</div>
-                        <h3>No Government Schemes Found</h3>
-                        <p>Try selecting a different need category or clearing your search input.</p>
+                        <div class="empty-icon"><i class="ti ti-search" style="font-size:2rem;"></i></div>
+                        <h3>${(window.VillageHubI18n ? window.VillageHubI18n.t('empty_state_schemes', 'No Government Schemes Found') : 'No Government Schemes Found')}</h3>
+                        <p>${(window.VillageHubI18n ? window.VillageHubI18n.t('empty_state_schemes_desc', 'Try selecting a different need category or clearing your search input.') : 'Try selecting a different need category or clearing your search input.')}</p>
                     </div>`;
                 return;
             }
 
-            schemesGrid.innerHTML = filtered.map(s => `
-                <div class="scheme-card glass-card">
+            schemesGrid.innerHTML = filtered.map(s => {
+                const name = (isHi && s.nameHi && s.nameHi.trim() !== '') ? s.nameHi : (s.nameEn || s.name);
+                const dept = (isHi && s.deptHi && s.deptHi.trim() !== '') ? s.deptHi : (s.deptEn || s.dept);
+                const desc = (isHi && s.descHi && s.descHi.trim() !== '') ? s.descHi : (s.descEn || s.desc);
+                const benefit = (isHi && s.keyBenefitHi && s.keyBenefitHi.trim() !== '') ? s.keyBenefitHi : (s.keyBenefitEn || s.benefit);
+                const categoryBadge = (isHi && s.categoryHi && s.categoryHi.trim() !== '') ? s.categoryHi : (s.categoryEn || s.category);
+                const steps = (isHi && s.stepsHi && s.stepsHi.length > 0) ? s.stepsHi : (s.stepsEn || s.steps || []);
+                const docs = (isHi && s.docsHi && s.docsHi.length > 0) ? s.docsHi : (s.docsEn || s.docs || []);
+                const welfareText = isHi ? "कल्याण" : "Welfare";
+
+                return `
+                <div class="scheme-card">
                     <div>
                         <div class="scheme-card-header">
                             <div>
-                                <h3 class="scheme-title">${s.name}</h3>
-                                <div class="scheme-dept">\ud83c\udfdb\ufe0f ${s.dept}</div>
+                                <h3 class="scheme-title">${name}</h3>
+                                <div class="scheme-dept"><i class="ti ti-building-community"></i> ${dept}</div>
                             </div>
-                            <span class="scheme-badge">${s.category} Welfare</span>
+                            <span class="scheme-badge">${categoryBadge} ${welfareText}</span>
                         </div>
 
-                        <p class="scheme-desc">${s.desc}</p>
+                        <p class="scheme-desc">${desc}</p>
 
                         <div class="scheme-benefits-highlight">
-                            <strong>Key Benefit:</strong> ${s.benefit}
+                            <strong>${(window.VillageHubI18n ? window.VillageHubI18n.t('scheme_key_benefit', 'Key Benefit:') : 'Key Benefit:')}</strong> ${benefit}
                         </div>
 
-                        <h4 style="font-size: 0.95rem; margin-top: 1.2rem; color: var(--text-primary); border-bottom: 1px solid var(--glass-border); padding-bottom: 0.4rem;">
-                            \ud83d\udccb Step-by-Step Application Steps:
+                        <h4 style="font-size: 0.95rem; margin-top: 1.2rem; color: var(--text-primary); border-bottom: 1px solid var(--border-color); padding-bottom: 0.4rem;">
+                            <i class="ti ti-list-check"></i> ${(window.VillageHubI18n ? window.VillageHubI18n.t('scheme_steps_heading', 'Step-by-Step Application Steps:') : 'Step-by-Step Application Steps:')}
                         </h4>
                         <ul class="step-process-list">
-                            ${s.steps.map((st, idx) => `
+                            ${steps.map((st, idx) => `
                                 <li class="step-process-item" data-step="${idx + 1}">${st}</li>
                             `).join('')}
                         </ul>
 
                         <h4 style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.5rem; text-transform: uppercase; letter-spacing: 0.05em;">
-                            \ud83d\udcc2 Required Documents Checklist:
+                            <i class="ti ti-folders"></i> ${(window.VillageHubI18n ? window.VillageHubI18n.t('scheme_docs_heading', 'Required Documents Checklist:') : 'Required Documents Checklist:')}
                         </h4>
                         <div class="doc-tags-wrapper">
-                            ${s.docs.map(d => `<span class="doc-tag">\ud83d\udcc4 ${d}</span>`).join('')}
+                            ${docs.map(d => `<span class="doc-tag"><i class="ti ti-file-text"></i> ${d}</span>`).join('')}
                         </div>
                     </div>
 
                     <div class="scheme-card-footer">
                         <a href="${s.link}" target="_blank" class="btn btn-primary" style="font-size: 0.88rem; flex: 1; text-align: center; justify-content: center;">
-                            Apply on Official Portal &rarr;
+                            ${(window.VillageHubI18n ? window.VillageHubI18n.t('btn_apply_official', 'Apply on Official Portal &rarr;') : 'Apply on Official Portal &rarr;')}
                         </a>
                         <a href="complaint.html" class="btn btn-secondary" style="font-size: 0.88rem; text-align: center;">
-                            Report Village Issue
+                            ${(window.VillageHubI18n ? window.VillageHubI18n.t('btn_report_issue', 'Report Village Issue') : 'Report Village Issue')}
                         </a>
                     </div>
                 </div>
-            `).join('');
+            `}).join('');
         };
 
-        // Filter Pills Handler
         const schemeFilterPills = document.querySelectorAll('.scheme-filter-pill');
         schemeFilterPills.forEach(pill => {
             pill.addEventListener('click', () => {
@@ -2470,6 +3014,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Initial Render
         renderSchemes();
+        window.addEventListener('vh_language_changed', renderSchemes);
     }
 
     // ==========================================================================
@@ -2536,4 +3081,32 @@ document.addEventListener('DOMContentLoaded', () => {
             if (e.key === 'Enter') trackerSearchBtn.click();
         });
     }
+
+    // Global Accordion Handler (for terms.html and any expandable sections)
+    const initGlobalAccordions = () => {
+        document.querySelectorAll('.accordion-header').forEach(header => {
+            if (header._hasAccordionListener) return;
+            header._hasAccordionListener = true;
+            header.addEventListener('click', (e) => {
+                e.preventDefault();
+                const item = header.closest('.accordion-item');
+                if (!item) return;
+                const wasActive = item.classList.contains('active');
+                const container = item.parentElement;
+                if (container) {
+                    container.querySelectorAll('.accordion-item').forEach(sib => {
+                        sib.classList.remove('active');
+                        const sibBtn = sib.querySelector('.accordion-header');
+                        if (sibBtn) sibBtn.setAttribute('aria-expanded', 'false');
+                    });
+                }
+                if (!wasActive) {
+                    item.classList.add('active');
+                    header.setAttribute('aria-expanded', 'true');
+                }
+            });
+        });
+    };
+    initGlobalAccordions();
+
 });

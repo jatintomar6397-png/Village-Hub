@@ -4,7 +4,7 @@ const bcrypt = require('bcryptjs');
 const User = require('../models/User');
 const auth = require('../middleware/auth');
 const { getMongoConnected, JsonStore } = require('../config/db');
-const { supabaseAdmin, supabaseClient, isConfigured } = require('../config/supabase');
+const { supabaseAdmin, supabaseClient, isConfigured, isAvailable } = require('../config/supabase');
 
 const router = express.Router();
 const userStore = new JsonStore('users');
@@ -29,7 +29,7 @@ router.post('/signup', async (req, res) => {
     }
 
     // 1. Supabase Mode
-    if (isConfigured && supabaseAdmin) {
+    if (isConfigured && supabaseAdmin && isAvailable && isAvailable()) {
       const { data: authData, error: authError } = await supabaseAdmin.auth.admin.createUser({
         email,
         password,
@@ -125,7 +125,7 @@ router.post('/login', async (req, res) => {
     const isCorrectAdminPassword = password === adminPassword || password === 'Admin@VillageHub2024' || password === 'Admin@VillageHub2026!';
 
     // 1. Supabase Mode
-    if (isConfigured && supabaseClient) {
+    if (isConfigured && supabaseClient && isAvailable && isAvailable()) {
       const { data: authData, error: authError } = await supabaseClient.auth.signInWithPassword({
         email,
         password
@@ -256,7 +256,7 @@ router.get('/me', auth, async (req, res) => {
       });
     }
 
-    if (isConfigured && supabaseAdmin) {
+    if (isConfigured && supabaseAdmin && isAvailable && isAvailable()) {
       try {
         const { data: profile, error } = await supabaseAdmin
           .from('profiles')

@@ -31,9 +31,14 @@ if (isConfigured) {
   }
 }
 
+let isOnline = false;
+
+const isAvailable = () => Boolean(isConfigured && isOnline && (supabaseAdmin || supabaseClient));
+
 const testConnection = async () => {
   const client = supabaseAdmin || supabaseClient;
   if (!client) {
+    isOnline = false;
     return { connected: false, message: 'Supabase credentials not configured' };
   }
   try {
@@ -44,8 +49,10 @@ const testConnection = async () => {
       error = res.error;
     }
     if (error) throw error;
+    isOnline = true;
     return { connected: true, message: 'Supabase connected successfully' };
   } catch (err) {
+    isOnline = false;
     return { connected: false, message: err.message };
   }
 };
@@ -54,5 +61,6 @@ module.exports = {
   supabaseAdmin,
   supabaseClient,
   isConfigured,
+  isAvailable,
   testConnection
 };

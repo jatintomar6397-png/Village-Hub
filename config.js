@@ -9,6 +9,13 @@
  * Leave window.API_BASE_URL as '' (empty string), and requests will default
  * to window.location.origin.
  */
-// Live backend web service on Render (primary service: villahe-hub-api, fallback: village-hub-api)
-window.API_BASE_URL = window.API_BASE_URL || 'https://villahe-hub-api.onrender.com';
+// Local development serves frontend & backend from the same origin (localhost / LAN IP).
+// Hosted deployments (e.g. Vercel) target the Render backend service unless overridden.
+(function() {
+    if (window.API_BASE_URL) return;
+    var host = (window.location && window.location.hostname) || '';
+    var isLocal = !host || host === 'localhost' || host === '127.0.0.1' || host === '0.0.0.0' ||
+        /^192\.168\./.test(host) || /^10\./.test(host) || /^172\.(1[6-9]|2\d|3[01])\./.test(host);
+    window.API_BASE_URL = isLocal ? '' : 'https://villahe-hub-api.onrender.com';
+})();
 
