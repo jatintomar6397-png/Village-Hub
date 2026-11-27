@@ -10,10 +10,10 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
     <!-- Tabler Icons Webfont (Pinned) -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.22.0/tabler-icons.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.22.0/dist/tabler-icons.min.css">
     <link rel="stylesheet" href="styles.css?v=5.1">
     <!-- Production Theme Overrides -->
-    <link rel="stylesheet" href="theme.css?v=1.1">
+    <link rel="stylesheet" href="theme.css?v=1.3">
     <script>
         let _sidebarToggleTimer = 0;
         window.toggleSidebarMenu = function(e) {
@@ -153,31 +153,22 @@
                     <div class="glass-card module-card">
                         <div class="module-card-header crop-cal-header">
                             <div class="crop-cal-heading-group">
-                                <h2 data-i18n="kisan_crop_title">Seasonal Crop Calendar — Western UP</h2>
-                                <p class="crop-cal-subtitle">Structured sowing, harvesting, variety, and ICAR advisory guidance. Regional West UP advisories are clearly separated from district-specific figures.</p>
+                                <h2 data-i18n="kisan_crop_title">Seasonal Crop Calendar — Uttar Pradesh</h2>
+                                <p class="crop-cal-subtitle" data-i18n="kisan_crop_subtitle">Sowing and harvesting months, recommended varieties, and basic farming advice for Uttar Pradesh.</p>
                             </div>
-                            <div class="module-filters crop-cal-filters" role="search" aria-label="Filter Crop Calendar">
-                                <div class="crop-filter-field">
-                                    <label for="crop-filter-district" class="crop-filter-label">District</label>
-                                    <select id="crop-filter-district" class="module-select">
-                                        <option value="">All Districts</option>
-                                        <option value="All Western UP">All Western UP (Regional)</option>
-                                        <option value="Hapur">Hapur</option>
-                                        <option value="Ghaziabad">Ghaziabad</option>
-                                        <option value="Meerut">Meerut</option>
-                                        <option value="Bulandshahr">Bulandshahr</option>
-                                        <option value="Noida">Noida</option>
-                                        <option value="Greater Noida">Greater Noida</option>
-                                    </select>
+                            <div class="crop-cal-controls" role="search" aria-label="Filter Crop Calendar">
+                                <div class="crop-season-pills" id="crop-season-pills" role="group" aria-label="Crop season filter">
+                                    <button type="button" class="crop-season-pill active" data-season="all">All</button>
+                                    <button type="button" class="crop-season-pill" data-season="rabi">Rabi</button>
+                                    <button type="button" class="crop-season-pill" data-season="kharif">Kharif</button>
+                                    <button type="button" class="crop-season-pill" data-season="zaid">Zaid</button>
+                                    <button type="button" class="crop-season-pill" data-season="long">Long-duration</button>
                                 </div>
-                                <div class="crop-filter-field">
-                                    <label for="crop-filter-season" class="crop-filter-label">Season</label>
-                                    <select id="crop-filter-season" class="module-select">
-                                        <option value="">All Seasons</option>
-                                        <option value="Rabi">Rabi (Winter)</option>
-                                        <option value="Kharif">Kharif (Monsoon)</option>
-                                        <option value="Zaid">Zaid (Summer)</option>
-                                    </select>
+                                <div class="search-box crop-search-box">
+                                    <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+                                    </svg>
+                                    <input type="text" id="crop-search-input" class="search-input" placeholder="Search crop name..." aria-label="Search crop name" autocomplete="off">
                                 </div>
                             </div>
                         </div>
@@ -185,12 +176,12 @@
                             <div class="module-empty-state">
                                 <div class="empty-icon">🌾</div>
                                 <h3 data-i18n="kisan_crop_empty_title">Crop Calendar Data</h3>
-                                <p data-i18n="kisan_crop_empty_desc">No crop calendar records available yet. Data will appear here once imported by an administrator from official ICAR/KVK sources.</p>
-                                <a href="https://icar.org.in/" target="_blank" class="btn btn-outline" style="margin-top:1rem;">Visit ICAR Official Website →</a>
+                                <p data-i18n="kisan_crop_empty_desc">Loading crop calendar. Please wait or refresh in a moment.</p>
+                                <a href="https://icar.org.in/" target="_blank" rel="noopener noreferrer" class="btn btn-outline" style="margin-top:1rem;">ICAR Website &rarr;</a>
                             </div>
                         </div>
                         <div class="module-source-footer">
-                            <span data-i18n="kisan_sources_footer">Sources: ICAR, UP Agriculture Department, Krishi Vigyan Kendras</span>
+                            <span data-i18n="kisan_sources_footer">Source: ICAR, UP Agriculture Dept, Krishi Vigyan Kendras (KVK)</span>
                         </div>
                     </div>
                 </div>
@@ -209,13 +200,27 @@
                                 </select>
                                 <select id="mandi-filter-commodity" class="module-select">
                                     <option value="">All Commodities</option>
-                                    <option value="Wheat">Wheat</option><option value="Paddy">Paddy</option>
-                                    <option value="Maize">Maize</option><option value="Gur (Jaggery)">Gur (Jaggery)</option>
-                                    <option value="Potato">Potato</option><option value="Tomato">Tomato</option>
-                                    <option value="Lemon">Lemon</option><option value="Carrot">Carrot</option>
-                                    <option value="Capsicum">Capsicum</option><option value="Ginger">Ginger (Green)</option>
-                                    <option value="Green Chilli">Green Chilli</option><option value="Mustard">Mustard</option>
+                                    <option value="Apple">Apple</option>
+                                    <option value="Bottle Gourd">Bottle Gourd</option>
+                                    <option value="Brinjal">Brinjal</option>
+                                    <option value="Capsicum">Capsicum</option>
+                                    <option value="Carrot">Carrot</option>
+                                    <option value="Cauliflower">Cauliflower</option>
+                                    <option value="Colocasia">Colocasia (Arbi)</option>
+                                    <option value="Cucumber">Cucumber (Kheera)</option>
+                                    <option value="Ginger">Ginger (Green)</option>
+                                    <option value="Green Chilli">Green Chilli</option>
+                                    <option value="Gur (Jaggery)">Gur (Jaggery)</option>
+                                    <option value="Lemon">Lemon</option>
+                                    <option value="Maize">Maize</option>
+                                    <option value="Mustard">Mustard</option>
+                                    <option value="Onion">Onion</option>
+                                    <option value="Paddy">Paddy</option>
+                                    <option value="Potato">Potato</option>
+                                    <option value="Rice">Rice (Common)</option>
                                     <option value="Sugarcane">Sugarcane</option>
+                                    <option value="Tomato">Tomato</option>
+                                    <option value="Wheat">Wheat</option>
                                 </select>
                             </div>
                         </div>
@@ -243,8 +248,9 @@
                                 <select id="weather-filter-district" class="module-select">
                                     <option value="">All Districts / West UP</option>
                                     <option value="West Uttar Pradesh">West Uttar Pradesh (Sub-division / NWPZ)</option>
-                                    <option value="Hapur">Hapur</option><option value="Ghaziabad">Ghaziabad</option>
-                                    <option value="Meerut">Meerut</option><option value="Bulandshahr">Bulandshahr</option>
+                                    <option value="Meerut">Meerut</option><option value="Ghaziabad">Ghaziabad</option>
+                                    <option value="Hapur">Hapur</option><option value="Bulandshahr">Bulandshahr</option>
+                                    <option value="Aligarh">Aligarh</option><option value="Gautam Buddha Nagar">Gautam Buddha Nagar</option>
                                     <option value="Noida">Noida</option><option value="Greater Noida">Greater Noida</option>
                                 </select>
                             </div>
@@ -347,8 +353,10 @@
     <script src="config.js?v=1.1"></script>
     <script src="js/api.js"></script>
     <script src="app.js?v=5.1"></script>
-    <script src="js/modules.js?v=1.1"></script>
-    <script src="lang/hi.js?v=5.1" defer></script>
+    <script src="js/modules.js?v=1.3"></script>
+    <script src="lang/hi.js?v=5.2" defer></script>
     <script src="js/i18n.js?v=5.1" defer></script>
+    <!-- Kisan Corner Hindi translation layer — kisan.html only; admin.html excluded -->
+    <script src="lang/kisan-hi.js?v=1.2" defer></script>
 </body>
 </html>

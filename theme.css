@@ -820,6 +820,36 @@ a, button, input, select, textarea, [role="button"] {
     transition: var(--transition-fast);
 }
 
+/* Keep search icons strictly separated from input text/placeholder */
+.search-box input,
+.search-bar-container .search-input {
+    padding: 0.85rem 1rem 0.85rem 3.25rem !important;
+}
+
+.dg-search-input {
+    padding: 0.85rem 2.75rem 0.85rem 3.4rem !important;
+    border-radius: 12px;
+}
+
+.dg-search-icon,
+.search-box .search-icon,
+.search-bar-container .search-icon {
+    z-index: 2;
+    pointer-events: none;
+}
+
+.need-select-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: var(--accent-light);
+    color: var(--accent);
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 0.65rem auto !important;
+}
+
 .form-group input:focus,
 .form-group select:focus,
 .form-group textarea:focus,
@@ -1018,69 +1048,75 @@ img, svg, iframe, canvas {
 }
 
 .crop-cal-header {
-    align-items: flex-start;
-    gap: 1rem 1.5rem;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1rem;
     padding-bottom: 1.25rem;
     border-bottom: 1px solid var(--border-color);
     margin-bottom: 1.25rem;
 }
 
 .crop-cal-heading-group {
-    flex: 1 1 320px;
     min-width: 0;
 }
 
 .crop-cal-subtitle {
-    margin: 0.35rem 0 0 0;
-    font-size: 0.9rem;
-    line-height: 1.5;
+    margin: 0.4rem 0 0 0;
+    font-size: 1rem;
+    line-height: 1.55;
     color: var(--text-secondary);
 }
 
-.crop-cal-filters {
+.crop-cal-controls {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.75rem;
-    align-items: flex-end;
-}
-
-.crop-filter-field {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-    min-width: 190px;
-}
-
-.crop-filter-label {
-    font-size: 0.75rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--text-muted);
-}
-
-.crop-cal-filters .module-select {
-    min-height: 44px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1rem;
     width: 100%;
-    background: var(--bg-tertiary);
-    color: var(--text-primary);
-    border: 1px solid var(--border-color);
-    border-radius: 10px;
-    padding: 0.55rem 0.9rem;
-    font-size: 0.92rem;
 }
 
-@media (max-width: 640px) {
-    .crop-cal-filters {
-        width: 100%;
-        display: grid;
-        grid-template-columns: 1fr;
-        gap: 0.65rem;
-    }
-    .crop-filter-field {
-        min-width: 0;
-        width: 100%;
-    }
+.crop-season-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+.crop-season-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: 0.45rem 0.95rem;
+    border-radius: 9999px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-tertiary);
+    color: var(--text-secondary);
+    font-family: var(--font-sans);
+    font-size: 0.92rem;
+    font-weight: 600;
+    line-height: 1.25;
+    cursor: pointer;
+    transition: background var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.crop-season-pill:hover {
+    border-color: #2F6B3A;
+    color: var(--text-primary);
+}
+
+.crop-season-pill.active {
+    background: #2F6B3A;
+    border-color: #2F6B3A;
+    color: #ffffff;
+}
+
+.crop-search-box {
+    flex: 1 1 240px;
+    max-width: 340px;
+    min-width: 210px;
+    margin-bottom: 0 !important;
 }
 
 .crop-calendar-region {
@@ -1091,18 +1127,34 @@ img, svg, iframe, canvas {
 .crop-cal-loading {
     text-align: center;
     padding: 2rem 1rem;
+    font-size: 1rem;
     color: var(--text-muted);
 }
 
-.crop-cal-scope-banner {
-    background: var(--accent-light);
-    border: 1px solid rgba(217, 112, 26, 0.28);
+.crop-meta-banner {
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border-color);
+    border-left: 4px solid #C98A1B;
     color: var(--text-primary);
-    border-radius: 10px;
-    padding: 0.7rem 1rem;
-    font-size: 0.86rem;
-    line-height: 1.5;
+    border-radius: 12px;
+    padding: 0.9rem 1.1rem;
     margin-bottom: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
+.crop-meta-disclaimer {
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.55;
+    color: var(--text-primary);
+}
+
+.crop-meta-reviewed {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--text-muted);
 }
 
 /* 3 columns desktop, 2 columns tablet, 1 column mobile */
@@ -1120,6 +1172,14 @@ img, svg, iframe, canvas {
 }
 
 @media (max-width: 640px) {
+    #panel-crop-calendar .module-card {
+        padding: 1rem 0.9rem;
+    }
+    .crop-search-box {
+        max-width: 100%;
+        width: 100%;
+        min-width: 0;
+    }
     .crop-calendar-grid {
         grid-template-columns: minmax(0, 1fr);
         gap: 1rem;
@@ -1129,305 +1189,321 @@ img, svg, iframe, canvas {
 .crop-calendar-card {
     background: var(--bg-secondary);
     border: 1px solid var(--border-color);
-    border-radius: 14px;
-    padding: 1.35rem;
+    border-radius: 16px;
+    padding: 1.25rem;
     display: flex;
     flex-direction: column;
-    gap: 1rem;
+    gap: 0.95rem;
     height: 100%;
     min-width: 0;
     box-shadow: 0 2px 8px rgba(43, 36, 16, 0.04);
-    transition: border-color var(--transition-fast), box-shadow var(--transition-fast), transform var(--transition-fast);
+    transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
 }
 
 .crop-calendar-card:hover {
-    border-color: var(--accent);
-    transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba(43, 36, 16, 0.08);
+    border-color: rgba(47, 107, 58, 0.55);
+    box-shadow: 0 6px 18px rgba(43, 36, 16, 0.08);
 }
 
 .crop-cal-card-head {
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
-    gap: 0.75rem;
-    padding-bottom: 0.9rem;
-    border-bottom: 1px solid var(--border-color);
-}
-
-.crop-cal-title-block {
-    min-width: 0;
-    flex: 1 1 auto;
-}
-
-.crop-cal-eyebrow {
-    display: block;
-    font-size: 0.7rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--text-muted);
-    margin-bottom: 0.2rem;
+    gap: 0.65rem;
 }
 
 .crop-cal-title {
     margin: 0;
     font-family: var(--font-sans);
-    font-size: 1.18rem;
+    font-size: 1.35rem;
     font-weight: 700;
-    line-height: 1.3;
+    line-height: 1.25;
     color: var(--text-primary);
     overflow-wrap: break-word;
-}
-
-.crop-cal-season-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.4rem;
-    margin-top: 0.5rem;
-}
-
-.crop-cal-season-label {
-    font-size: 0.78rem;
-    font-weight: 600;
-    color: var(--text-muted);
+    min-width: 0;
 }
 
 .crop-cal-season-pill {
     display: inline-flex;
     align-items: center;
-    padding: 0.2rem 0.65rem;
-    border-radius: 9999px;
-    background: var(--accent-light);
-    border: 1px solid rgba(217, 112, 26, 0.3);
-    color: var(--accent);
-    font-size: 0.78rem;
-    font-weight: 700;
-    line-height: 1.35;
-}
-
-.crop-calendar-card .card-badge {
     flex-shrink: 0;
+    padding: 0.3rem 0.75rem;
+    border-radius: 9999px;
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    font-size: 0.82rem;
+    font-weight: 600;
+    line-height: 1.3;
     white-space: nowrap;
-    font-size: 0.72rem;
-    padding: 0.28rem 0.65rem;
 }
 
-.crop-calendar-card .badge-verified {
-    background: rgba(47, 107, 58, 0.12);
-    color: var(--color-completed);
-    border-color: rgba(47, 107, 58, 0.3);
+/* 12-Month Strip (6x2 layout cleanly legible on 360px mobile & desktop) */
+.crop-month-strip {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
 }
 
-.crop-calendar-card .badge-unverified {
-    background: rgba(217, 119, 6, 0.12);
-    color: var(--color-assessment);
-    border-color: rgba(217, 119, 6, 0.3);
+.crop-month-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 6px;
 }
 
-/* Structured Field Rows — Stacked Label + Value (zero overlap) */
-.crop-cal-rows {
+.crop-mcell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    min-height: 52px;
+    padding: 0.3rem 0.15rem;
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-tertiary);
+    color: var(--text-muted);
+    min-width: 0;
+}
+
+.crop-mcell-name {
+    font-size: 0.86rem;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.crop-mcell-tag {
+    font-size: 0.64rem;
+    font-weight: 500;
+    line-height: 1.15;
+    margin-top: 2px;
+}
+
+.crop-mcell.is-sow {
+    background: #2F6B3A;
+    border-color: #2F6B3A;
+    color: #ffffff;
+}
+
+.crop-mcell.is-harvest {
+    background: #C98A1B;
+    border-color: #C98A1B;
+    color: #ffffff;
+}
+
+.crop-mcell.is-both {
+    background: linear-gradient(90deg, #2F6B3A 50%, #C98A1B 50%);
+    border-color: #2F6B3A;
+    color: #ffffff;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+
+.crop-month-legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 1rem;
+    font-size: 0.86rem;
+    color: var(--text-secondary);
+}
+
+.crop-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.38rem;
+}
+
+.crop-legend-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    display: inline-block;
+    flex-shrink: 0;
+}
+
+.crop-legend-dot.is-sow { background: #2F6B3A; }
+.crop-legend-dot.is-harvest { background: #C98A1B; }
+.crop-legend-dot.is-both { background: linear-gradient(90deg, #2F6B3A 50%, #C98A1B 50%); }
+
+/* 3 Structured Info Lines (16px body text) */
+.crop-info-lines {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    font-size: 1rem;
+    line-height: 1.55;
+    color: var(--text-primary);
+}
+
+.crop-info-line {
     margin: 0;
-    padding: 0;
+    overflow-wrap: break-word;
+}
+
+.crop-info-label {
+    color: var(--text-muted);
+    font-weight: 600;
+    margin-right: 0.3rem;
+}
+
+.crop-var-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.crop-var-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.22rem 0.68rem;
+    border-radius: 9999px;
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    font-size: 0.9rem;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.crop-var-chip[hidden] {
+    display: none;
+}
+
+.crop-var-more-btn {
+    background: transparent;
+    border: none;
+    padding: 0.2rem 0.4rem;
+    color: #2F6B3A;
+    font-family: var(--font-sans);
+    font-size: 0.94rem;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.crop-var-more-btn:hover {
+    text-decoration: underline;
+}
+
+[data-theme="dark"] .crop-var-more-btn {
+    color: #79cc87;
+}
+
+/* Two Action Buttons Row */
+.crop-card-actions {
+    margin-top: auto;
+    padding-top: 0.25rem;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.65rem;
+}
+
+.crop-btn-details,
+.crop-btn-advice {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0.55rem 0.7rem;
+    border-radius: 10px;
+    font-family: var(--font-sans);
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+    transition: background var(--transition-fast), border-color var(--transition-fast), opacity var(--transition-fast);
+}
+
+.crop-btn-details {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+}
+
+.crop-btn-details:hover,
+.crop-btn-details[aria-expanded="true"] {
+    border-color: #2F6B3A;
+    background: var(--bg-tertiary);
+}
+
+.crop-btn-advice {
+    background: #2F6B3A;
+    border: 1px solid #2F6B3A;
+    color: #ffffff;
+}
+
+.crop-btn-advice:hover {
+    background: #25562e;
+    border-color: #25562e;
+}
+
+/* Collapsible Drawers */
+.crop-drawer {
+    padding: 0.9rem 1rem;
+    border-radius: 10px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-tertiary);
+    font-size: 1rem;
+    line-height: 1.55;
+    color: var(--text-primary);
     display: flex;
     flex-direction: column;
     gap: 0.55rem;
 }
 
-.crop-cal-row {
-    display: flex;
-    flex-direction: column;
-    gap: 0.22rem;
-    padding: 0.55rem 0.75rem;
-    background: var(--bg-tertiary);
-    border: 1px solid var(--border-color);
-    border-radius: 9px;
-    min-width: 0;
+.crop-drawer[hidden] {
+    display: none;
 }
 
-.crop-cal-row dt {
-    font-size: 0.72rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--text-muted);
-    line-height: 1.3;
+.crop-drawer-advice {
+    border-left: 4px solid #2F6B3A;
 }
 
-.crop-cal-row dd {
+.crop-drawer-row {
     margin: 0;
-    font-size: 0.9rem;
-    font-weight: 500;
-    line-height: 1.5;
-    color: var(--text-primary);
     overflow-wrap: break-word;
-    word-break: normal;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.3rem;
 }
 
-.crop-cal-empty-val {
-    color: var(--text-secondary);
-    font-style: italic;
-    font-weight: 400;
-}
-
-.crop-cal-tag {
-    display: inline-flex;
-    align-items: center;
-    padding: 0.14rem 0.5rem;
-    border-radius: 6px;
-    font-size: 0.7rem;
-    font-weight: 700;
-    line-height: 1.35;
-    letter-spacing: 0.02em;
-}
-
-.crop-cal-tag-regional {
-    background: rgba(37, 99, 235, 0.1);
-    color: var(--color-progress);
-    border: 1px solid rgba(37, 99, 235, 0.25);
-}
-
-.crop-cal-tag-district {
-    background: rgba(47, 107, 58, 0.1);
-    color: var(--color-completed);
-    border: 1px solid rgba(47, 107, 58, 0.25);
-}
-
-.crop-cal-tag-indicative {
-    background: rgba(217, 119, 6, 0.12);
-    color: var(--color-assessment);
-    border: 1px solid rgba(217, 119, 6, 0.28);
-}
-
-.crop-cal-tag-official {
-    background: rgba(47, 107, 58, 0.12);
-    color: var(--color-completed);
-    border: 1px solid rgba(47, 107, 58, 0.28);
-}
-
-/* Agricultural Advisory Block — Distinct Styling & 3-Line Preview */
-.crop-cal-advisory {
-    background: rgba(217, 112, 26, 0.06);
-    border: 1px solid rgba(217, 112, 26, 0.22);
-    border-left: 4px solid var(--accent);
-    border-radius: 10px;
-    padding: 0.85rem 0.95rem;
+.crop-advice-list {
+    margin: 0;
+    padding-left: 1.2rem;
     display: flex;
     flex-direction: column;
     gap: 0.45rem;
 }
 
-[data-theme="dark"] .crop-cal-advisory {
-    background: rgba(245, 138, 51, 0.08);
-    border-color: rgba(245, 138, 51, 0.24);
-}
-
-.crop-cal-advisory-head {
-    display: flex;
-    justify-content: space-between;
+.crop-cal-source-link {
+    display: inline-flex;
     align-items: center;
-    flex-wrap: wrap;
-    gap: 0.4rem;
-}
-
-.crop-cal-advisory-label {
-    font-size: 0.74rem;
+    margin-top: 0.2rem;
+    color: #2F6B3A;
     font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--accent);
-}
-
-.crop-cal-advisory-text {
-    margin: 0;
-    font-size: 0.88rem;
-    line-height: 1.55;
-    color: var(--text-secondary);
-    overflow-wrap: break-word;
-}
-
-.crop-cal-advisory-text.is-clamped {
-    display: -webkit-box;
-    -webkit-line-clamp: 3;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-}
-
-.crop-cal-read-more {
-    align-self: flex-start;
-    background: transparent;
-    border: none;
-    padding: 0.25rem 0;
-    min-height: 34px;
-    color: var(--accent);
-    font-family: var(--font-sans);
-    font-size: 0.84rem;
-    font-weight: 700;
-    cursor: pointer;
     text-decoration: underline;
     text-underline-offset: 3px;
 }
 
-.crop-cal-read-more:hover {
-    color: var(--accent-hover);
+[data-theme="dark"] .crop-cal-source-link {
+    color: #79cc87;
 }
 
-/* Card Footer — Source Name + Links Always Visible & Non-Overlapping */
-.crop-cal-footer {
-    margin-top: auto;
-    padding-top: 0.85rem;
-    border-top: 1px solid var(--border-color);
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-    font-size: 0.8rem;
-    line-height: 1.45;
-    color: var(--text-muted);
-}
-
-.crop-cal-source-name {
-    display: flex;
-    flex-direction: column;
-    gap: 0.15rem;
-    overflow-wrap: break-word;
-}
-
-.crop-cal-source-name strong {
-    color: var(--text-secondary);
-    font-size: 0.72rem;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-}
-
-.crop-cal-source-links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.45rem 0.75rem;
-    align-items: center;
-}
-
-.crop-cal-source-link {
-    display: inline-flex;
-    align-items: center;
-    padding: 0.28rem 0.65rem;
-    border-radius: 7px;
-    background: var(--bg-tertiary);
-    border: 1px solid var(--border-color);
-    color: var(--accent);
-    font-size: 0.78rem;
-    font-weight: 700;
-    text-decoration: none;
-    transition: border-color var(--transition-fast), background var(--transition-fast);
-}
-
-.crop-cal-source-link:hover {
-    border-color: var(--accent);
-    background: var(--accent-light);
+@media (max-width: 400px) {
+    .crop-calendar-card {
+        padding: 1rem;
+    }
+    .crop-month-grid {
+        gap: 4px;
+    }
+    .crop-mcell {
+        min-height: 48px;
+        padding: 0.25rem 0.1rem;
+    }
+    .crop-mcell-name {
+        font-size: 0.78rem;
+    }
+    .crop-mcell-tag {
+        font-size: 0.55rem;
+    }
 }
 
 /* Fix other Kisan/Education cards meta-item spacing on light/mobile too */
@@ -1440,4 +1516,68 @@ img, svg, iframe, canvas {
 .card-meta-list .meta-item strong {
     text-align: right;
     overflow-wrap: break-word;
+}
+
+/* Weather Forecast vs Official IMD Subdivision Warning Blocks + Mandi Labels */
+.weather-forecast-box {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    padding: 0.75rem 0.85rem;
+    margin-top: 0.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    font-size: 0.86rem;
+}
+
+.weather-subbox-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--accent);
+}
+
+.weather-imd-warning-box {
+    margin-top: 0.65rem;
+    background: rgba(217, 119, 6, 0.12);
+    border: 1px solid rgba(217, 119, 6, 0.35);
+    border-left: 4px solid var(--color-assessment);
+    color: var(--text-primary);
+    padding: 0.7rem 0.85rem;
+    border-radius: 8px;
+    font-size: 0.84rem;
+    line-height: 1.45;
+}
+
+.weather-imd-neutral-box {
+    margin-top: 0.65rem;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    padding: 0.6rem 0.8rem;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    line-height: 1.45;
+}
+
+.mandi-price-type-label {
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    margin-top: 0.35rem;
+}
+
+.mandi-explanation-note {
+    margin: 0.55rem 0 0 0;
+    padding: 0.5rem 0.65rem;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 7px;
+    font-size: 0.78rem;
+    line-height: 1.45;
+    color: var(--text-secondary);
 }

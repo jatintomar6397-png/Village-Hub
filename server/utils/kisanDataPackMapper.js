@@ -1,6 +1,6 @@
 /**
  * Mapping, validation, duplicate-key generation, and weather expiry helpers
- * for importing server/data/kisan_corner_data_pack.json into Kisan Corner storage.
+ * for importing Kisan Corner JSON packs into Village Hub storage.
  */
 
 const SECTION_CONFIGS = {
@@ -78,22 +78,19 @@ function dedupeKeyFor(section, record) {
             ].join('|');
 
         case 'mandi_prices':
+            // Deduplicate by market + commodity + arrivalDate
             return [
-                normStr(record.commodity),
-                normStr(record.variety),
                 normStr(record.mandi_name),
-                normStr(record.district),
+                normStr(record.commodity),
                 normStr(record.price_date)
             ].join('|');
 
         case 'weather_advisories': {
-            const { validFrom, validTo } = parseValidityDates(record);
+            // Deduplicate by district + validFrom
+            const { validFrom } = parseValidityDates(record);
             return [
-                normStr(record.title),
                 normStr(record.district),
-                normStr(record.advisory_date),
-                normStr(validFrom || record.forecast_period),
-                normStr(validTo)
+                normStr(validFrom || record.advisory_date)
             ].join('|');
         }
 
@@ -228,6 +225,9 @@ function mapMandiPriceRecord(raw, preparedOn) {
         price_date: arrivalDate,
         source: raw.source ? String(raw.source).trim() : '',
         source_url: raw.sourceUrl ? String(raw.sourceUrl).trim() : '',
+        price_type: raw.priceType ? String(raw.priceType).trim() : 'Wholesale modal price',
+        explanation: raw.explanation ? String(raw.explanation).trim() : '',
+        last_checked_at: raw.lastCheckedAt ? String(raw.lastCheckedAt).trim() : '',
         data_type: dataType,
         is_verified: true
     };
@@ -241,23 +241,77 @@ function mapWeatherAdvisoryRecord(raw) {
 
     const validFrom = raw.validFrom ? String(raw.validFrom).trim() : '';
     const validTo = raw.validTo ? String(raw.validTo).trim() : '';
-    const forecastPeriod = (validFrom && validTo) ? `${validFrom} to ${validTo}` : (validFrom || validTo || '');
+    const forecastPeriod = (validFrom && validTo)
+        ? (validFrom === validTo ? validFrom : `${validFrom} to ${validTo}`)
+        : (validFrom || validTo || '');
 
     const category = raw.category ? String(raw.category).trim() : 'general';
     const severity = raw.severity ? String(raw.severity).trim() : '';
     const crop = raw.crop ? String(raw.crop).trim() : '';
     const details = raw.details ? String(raw.details).trim() : '';
 
-    const prefixParts = [];
-    if (crop) prefixParts.push(`Crop focus: ${crop}`);
-    if (severity) prefixParts.push(`Severity: ${severity}`);
-    const description = prefixParts.length > 0
-        ? `${prefixParts.join(' | ')}. ${details}`.trim()
-        : details;
+    const forecastCondition = raw.forecastCondition ? String(raw.forecastCondition).trim() : '';
+    const precipDay = raw.precipitationChanceDayPercent !== undefined && raw.precipitationChanceDayPercent !== null
+        ? Number(raw.precipitationChanceDayPercent)
+        : null;
+    const precipNight = raw.precipitationChanceNightPercent !== undefined && raw.precipitationChanceNightPercent !== null
+        ? Number(raw.precipitationChanceNightPercent)
+        : null;
+    const tempMin = raw.temperatureMinC !== undefined && raw.temperatureMinC !== null
+        ? String(raw.temperatureMinC)
+        : '';
+    const tempMax = raw.temperatureMaxC !== undefined && raw.temperatureMaxC !== null
+        ? String(raw.temperatureMaxC)
+        : '';
 
-    // Only populate the alert warning banner field when the record is an actual warning
-    const isWarning = category.toLowerCase().includes('warning') ||
-        (severity && !severity.toLowerCase().includes('general'));
+    let rainfallInfo = '';
+    if (forecastCondition || precipDay !== null || precipNight !== null) {
+        const rainParts = [];
+        if (forecastCondition) rainParts.push(forecastCondition);
+        if (precipDay !== null || precipNight !== null) {
+            rainParts.push(`Precipitation chance: Day ${precipDay ?? '—'}% / Night ${precipNight ?? '—'}%`);
+        }
+        rainfallInfo = rainParts.join(' • ');
+    }
+
+    const officialImdWarning = raw.officialImdWarning ? String(raw.officialImdWarning).trim() : '';
+    const warningScope = raw.warningScope ? String(raw.warningScope).trim() : '';
+    const warningIssuedOn = raw.warningIssuedOn ? String(raw.warningIssuedOn).trim() : '';
+    const airQualityOutlook = raw.airQualityOutlook ? String(raw.airQualityOutlook).trim() : '';
+    const farmerGuidance = raw.farmerGuidance ? String(raw.farmerGuidance).trim() : '';
+    const dataType = raw.dataType ? String(raw.dataType).trim() : '';
+    const retrievedAt = raw.retrievedAt ? String(raw.retrievedAt).trim() : '';
+    const sourceNote = raw.sourceNote ? String(raw.sourceNote).trim() : '';
+
+    // Only populate active warning banner when there is an actual warning (not "No separate ... warning")
+    let warnings = '';
+    if (officialImdWarning) {
+        const hasNoWarning = /^no separate\b/i.test(officialImdWarning);
+        if (!hasNoWarning) {
+            warnings = warningScope
+                ? `${officialImdWarning} (${warningScope})`
+                : officialImdWarning;
+        }
+    } else {
+        const isLegacyWarning = category.toLowerCase().includes('warning') ||
+            (severity && !severity.toLowerCase().includes('general'));
+        if (isLegacyWarning) warnings = severity;
+    }
+
+    const descBlocks = [];
+    if (crop || severity) {
+        const meta = [];
+        if (crop) meta.push(`Crop focus: ${crop}`);
+        if (severity) meta.push(`Level: ${severity}`);
+        descBlocks.push(meta.join(' | ') + '.');
+    }
+    if (details) descBlocks.push(details);
+    if (airQualityOutlook && !details.toLowerCase().includes('numeric aqi')) {
+        descBlocks.push(`Air quality: ${airQualityOutlook}.`);
+    }
+    if (farmerGuidance) descBlocks.push(`Guidance: ${farmerGuidance}`);
+    if (sourceNote) descBlocks.push(`Note: ${sourceNote}`);
+    const description = descBlocks.join(' ').trim();
 
     const mapped = enrichWeatherRecord({
         district: raw.district ? String(raw.district).trim() : '',
@@ -265,15 +319,26 @@ function mapWeatherAdvisoryRecord(raw) {
         advisory_type: category,
         title: raw.title ? String(raw.title).trim() : '',
         description,
-        temperature_min: '',
-        temperature_max: '',
-        rainfall_info: '',
-        warnings: isWarning ? severity : '',
+        temperature_min: tempMin,
+        temperature_max: tempMax,
+        rainfall_info: rainfallInfo,
+        warnings,
         forecast_period: forecastPeriod,
         valid_from: validFrom,
         valid_to: validTo,
         crop,
         severity,
+        forecast_condition: forecastCondition,
+        precipitation_day_pct: precipDay,
+        precipitation_night_pct: precipNight,
+        air_quality_outlook: airQualityOutlook,
+        official_imd_warning: officialImdWarning,
+        warning_scope: warningScope,
+        warning_issued_on: warningIssuedOn,
+        farmer_guidance: farmerGuidance,
+        data_type: dataType,
+        retrieved_at: retrievedAt,
+        source_note: sourceNote,
         source: raw.source ? String(raw.source).trim() : '',
         source_url: raw.sourceUrl ? String(raw.sourceUrl).trim() : '',
         advisory_date: raw.advisoryDate ? String(raw.advisoryDate).trim() : null,
@@ -354,48 +419,69 @@ function mapStateAdvanceEstimateRecord(raw, preparedOn) {
 }
 
 function mapDataPack(pack) {
-    const preparedOn = (pack && pack.metadata && pack.metadata.prepared_on) || getTodayIST();
+    const metadata = (pack && pack.metadata) || {};
+    const preparedOn = metadata.prepared_on || getTodayIST();
+    const allowedSections = Array.isArray(metadata.sections_to_import)
+        ? new Set(metadata.sections_to_import)
+        : null;
+
+    const shouldInclude = (key) => !allowedSections || allowedSections.has(key);
+
     const sections = {
-        crop_calendar: { records: [], rejected: [] },
-        mandi_prices: { records: [], rejected: [] },
-        weather_advisories: { records: [], rejected: [] },
-        production_stats_general: { records: [], rejected: [] },
-        production_stats_state_2025_26: { records: [], rejected: [] }
+        crop_calendar: { records: [], rejected: [], skippedSection: !shouldInclude('cropCalendar') },
+        mandi_prices: { records: [], rejected: [], skippedSection: !shouldInclude('mandiPrices') },
+        weather_advisories: { records: [], rejected: [], skippedSection: !shouldInclude('weatherAdvisories') },
+        production_stats_general: { records: [], rejected: [], skippedSection: !shouldInclude('productionStats') },
+        production_stats_state_2025_26: {
+            records: [],
+            rejected: [],
+            skippedSection: !shouldInclude('stateProductionOnly2025_26SecondAdvanceEstimates')
+        }
     };
 
-    (Array.isArray(pack.cropCalendar) ? pack.cropCalendar : []).forEach((item, index) => {
-        const res = mapCropCalendarRecord(item, preparedOn);
-        if (res.error) sections.crop_calendar.rejected.push({ index, reason: res.error, item });
-        else sections.crop_calendar.records.push(res.record);
-    });
+    if (shouldInclude('cropCalendar')) {
+        (Array.isArray(pack.cropCalendar) ? pack.cropCalendar : []).forEach((item, index) => {
+            const res = mapCropCalendarRecord(item, preparedOn);
+            if (res.error) sections.crop_calendar.rejected.push({ index, reason: res.error, item });
+            else sections.crop_calendar.records.push(res.record);
+        });
+    }
 
-    (Array.isArray(pack.mandiPrices) ? pack.mandiPrices : []).forEach((item, index) => {
-        const res = mapMandiPriceRecord(item, preparedOn);
-        if (res.error) sections.mandi_prices.rejected.push({ index, reason: res.error, item });
-        else sections.mandi_prices.records.push(res.record);
-    });
+    if (shouldInclude('mandiPrices')) {
+        (Array.isArray(pack.mandiPrices) ? pack.mandiPrices : []).forEach((item, index) => {
+            const res = mapMandiPriceRecord(item, preparedOn);
+            if (res.error) sections.mandi_prices.rejected.push({ index, reason: res.error, item });
+            else sections.mandi_prices.records.push(res.record);
+        });
+    }
 
-    (Array.isArray(pack.weatherAdvisories) ? pack.weatherAdvisories : []).forEach((item, index) => {
-        const res = mapWeatherAdvisoryRecord(item);
-        if (res.error) sections.weather_advisories.rejected.push({ index, reason: res.error, item });
-        else sections.weather_advisories.records.push(res.record);
-    });
+    if (shouldInclude('weatherAdvisories')) {
+        (Array.isArray(pack.weatherAdvisories) ? pack.weatherAdvisories : []).forEach((item, index) => {
+            const res = mapWeatherAdvisoryRecord(item);
+            if (res.error) sections.weather_advisories.rejected.push({ index, reason: res.error, item });
+            else sections.weather_advisories.records.push(res.record);
+        });
+    }
 
-    (Array.isArray(pack.productionStats) ? pack.productionStats : []).forEach((item, index) => {
-        const res = mapProductionStatRecord(item, preparedOn);
-        if (res.error) sections.production_stats_general.rejected.push({ index, reason: res.error, item });
-        else sections.production_stats_general.records.push(res.record);
-    });
+    if (shouldInclude('productionStats')) {
+        (Array.isArray(pack.productionStats) ? pack.productionStats : []).forEach((item, index) => {
+            const res = mapProductionStatRecord(item, preparedOn);
+            if (res.error) sections.production_stats_general.rejected.push({ index, reason: res.error, item });
+            else sections.production_stats_general.records.push(res.record);
+        });
+    }
 
-    (Array.isArray(pack.stateProductionOnly2025_26SecondAdvanceEstimates)
-        ? pack.stateProductionOnly2025_26SecondAdvanceEstimates
-        : []).forEach((item, index) => {
-        const res = mapStateAdvanceEstimateRecord(item, preparedOn);
-        if (res.error) sections.production_stats_state_2025_26.rejected.push({ index, reason: res.error, item });
-        else sections.production_stats_state_2025_26.records.push(res.record);
-    });
+    if (shouldInclude('stateProductionOnly2025_26SecondAdvanceEstimates')) {
+        (Array.isArray(pack.stateProductionOnly2025_26SecondAdvanceEstimates)
+            ? pack.stateProductionOnly2025_26SecondAdvanceEstimates
+            : []).forEach((item, index) => {
+            const res = mapStateAdvanceEstimateRecord(item, preparedOn);
+            if (res.error) sections.production_stats_state_2025_26.rejected.push({ index, reason: res.error, item });
+            else sections.production_stats_state_2025_26.records.push(res.record);
+        });
+    }
 
-    return { preparedOn, sections };
+    return { preparedOn, allowedSections: allowedSections ? [...allowedSections] : null, sections };
 }
 
 module.exports = {

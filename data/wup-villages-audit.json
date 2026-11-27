@@ -1,0 +1,572 @@
+{
+  "totalDirectoryVillages": 270,
+  "matchedCount": 223,
+  "unmatchedCount": 34,
+  "ambiguousCount": 13,
+  "statusBreakdown": {
+    "PC11_CENSUS_VERIFIED": 29,
+    "LGD_VERIFIED": 169,
+    "LGD_SOI_MAUZA": 5,
+    "AMBIGUOUS": 13,
+    "UNMATCHED": 34,
+    "LGD_URBAN_ULB": 14,
+    "CROSS_DISTRICT_VERIFIED": 6
+  },
+  "byDistrict": {
+    "Ghaziabad": {
+      "total": 45,
+      "matched": 40,
+      "ambiguous": 1,
+      "unmatched": 4
+    },
+    "Hapur": {
+      "total": 45,
+      "matched": 43,
+      "ambiguous": 0,
+      "unmatched": 2
+    },
+    "Meerut": {
+      "total": 45,
+      "matched": 34,
+      "ambiguous": 2,
+      "unmatched": 9
+    },
+    "Gautam Buddh Nagar": {
+      "total": 45,
+      "matched": 39,
+      "ambiguous": 2,
+      "unmatched": 4
+    },
+    "Aligarh": {
+      "total": 45,
+      "matched": 35,
+      "ambiguous": 2,
+      "unmatched": 8
+    },
+    "Bulandshahr": {
+      "total": 45,
+      "matched": 32,
+      "ambiguous": 6,
+      "unmatched": 7
+    }
+  },
+  "unresolved": [
+    {
+      "id": 11,
+      "name": "Mekarmatpur Sikrod",
+      "district": "Ghaziabad",
+      "block": "Rajapur",
+      "matchStatus": "AMBIGUOUS",
+      "matchNote": "Composite name \"Mekarmatpur Sikrod\": Rajapur has Rasulpur Sikrod (119741) & unindexed SOI=SIKROD (vil_lgd=0), while Bhojpur has Makarmatpur Sikhera (119620).",
+      "vilLgd": null,
+      "vilCode11": null,
+      "source": null
+    },
+    {
+      "id": 24,
+      "name": "Fariha",
+      "district": "Ghaziabad",
+      "block": "Bhojpur",
+      "matchStatus": "UNMATCHED",
+      "matchNote": "No village named Fariha exists in Ghaziabad district in LGD or Census 2011 (Fariha 125756/800817 is in Firozabad).",
+      "vilLgd": null,
+      "vilCode11": null,
+      "source": null
+    },
+    {
+      "id": 27,
+      "name": "Dindarpur",
+      "district": "Ghaziabad",
+      "block": "Bhojpur",
+      "matchStatus": "UNMATCHED",
+      "matchNote": "No village named Dindarpur exists in Ghaziabad/Bhojpur in LGD or Census 2011 (Muradnagar has Jalalpur Didhar 119590).",
+      "vilLgd": null,
+      "vilCode11": null,
+      "source": null
+    },
+    {
+      "id": 31,
+      "name": "Phalaunda",
+      "district": "Ghaziabad",
+      "block": "Bhojpur",
+      "matchStatus": "UNMATCHED",
+      "matchNote": "No village named Phalaunda exists in Ghaziabad/Bhojpur in LGD or Census 2011 (Phalauda is in Meerut 800710/118709).",
+      "vilLgd": null,
+      "vilCode11": null,
+      "source": null
+    },
+    {
+      "id": 40,
+      "name": "Tiwari",
+      "district": "Ghaziabad",
+      "block": "Bhojpur",
+      "matchStatus": "UNMATCHED",
+      "matchNote": "No village named Tiwari exists in Ghaziabad in LGD or Census 2011 (Niwari is already listed at #29).",
+      "vilLgd": null,
+      "vilCode11": null,
+      "source": null
+    },
+    {
+      "id": 59,
+      "name": "Tatarpur",
+      "district": "Hapur",
+      "block": "Garhmukteshwar",
+      "matchStatus": "UNMATCHED",
+      "matchNote": "Listed under Garhmukteshwar block, which has no Tatarpur (Tatarpur 119851 is in Hapur block; Garhmukteshwar has Fattapur 120061).",
+      "vilLgd": null,
+      "vilCode11": null,
+      "source": null
+    },
+    {
+      "id": 66,
+      "name": "Siana",
+      "district": "Hapur",
+      "block": "Garhmukteshwar",
+      "matchStatus": "UNMATCHED",
+      "matchNote": "Directory names Siana (Syana) under Hapur/Garhmukteshwar; Syana is in Bulandshahr (800752), whereas Garhmukteshwar has Saina (120002).",
+      "vilLgd": null,
+      "vilCode11": null,
+      "source": null
+    },
+    {
+      "id": 104,
+      "name": "Janani",
+      "district": "Meerut",
+      "block": "Rajpura",
+      "matchStatus": "UNMATCHED",
+      "matchNote": "No village named Janani exists in Meerut in LGD or Census 2011 (nearest are Jani Khurd 119080 / Jani Buzurg 119081 / Janjokhar 119034).",
+      "vilLgd": null,
+      "vilCode11": null,
+      "source": null
+    },
+    {
+      "id": 108,
+      "name": "Bala",
+      "district": "Meerut",
+      "block": "Daurala",
+      "matchStatus": "UNMATCHED",
+      "matchNote": "No village named Bala exists in Meerut/Daurala in LGD or Census 2011 (Daurala has Bahrala 118677; Mawana has Bali 118885).",
+      "vilLgd": null,
+      "vilCode11": null,
+      "source": null
+    },
+    {
+      "id": 114,
+      "name": "Kaul",
+      "district": "Meerut",
+      "block": "Daurala",
+      "matchStatus": "AMBIGUOUS",
+      "matchNote": "Listed under Daurala block, which has no Kaul; Meerut has Kaul (119206, Kharkhoda) and Kol (118733, Mawana Kalan).",
+      "vilLgd": null,
+      "vilCode11": null,
+      "source": null
+    },
+    {
+      "id": 117,
+      "name": "Ahar",
+      "district": "Meerut",
+      "block": "Parikshitgarh",
+      "matchStatus": "UNMATCHED",
+      "matchNote": "No village named Ahar in Meerut/Parikshitgarh in LGD or Census 2011 (Ahar Bangar 121095 is across the Ganga in Bulandshahr; Meerut block has Ahara 119116).",
+      "vilLgd": null,
+      "vilCode11": null,
+      "source": null
+    },
+    {
+      "id": 122,
+      "name": "Dikoli",
+      "district": "Meerut",
+      "block": "Rohta",
+      "matchStatus": "AMBIGUOUS",
+      "matchNote": "Listed under Rohta block, which has no Dikoli; Meerut has Dhikauli in Meerut block (119134) and Mawana Kalan (118765).",
+      "vilLgd": null,
+      "vilCode11": null,
+      "source": null
+    },
+    {
+      "id": 123,
+      "name": "Meharjanj",
+      "district": "Meerut",
+      "block": "Sardhana",
+      "matchStatus": "UNMATCHED",
+      "matchNote": "No village named Meharjanj exists in Meerut/Sardhana in LGD or Census 2011 (Sarurpur Khurd has Meharmati Ganeshpur 118596).",
+      "vilLgd": null,
+      "vilCode11": null,
+      "source": null
+    },
+    {
+      "id": 125,
+      "name": "Behta",
+      "district": "Meerut",
+      "block": "Mawana",
+      "matchStatus": "UNMATCHED",
+      "matchNote": "No village named Behta exists in Meerut/Mawana in LGD or Census 2011 (Daurala has Bihta 118702; Loni Ghaziabad has Behta Hajipur).",
+      "vilLgd": null,
+      "vilCode11": null,
+      "source": null
+    },
+    {
+      "id": 129,
+      "name": "Bhadaini",
+      "district": "Meerut",
+      "block": "Jani Khurd",
+      "matchStatus": "UNMATCHED",
+      "matchNote": "No village named Bhadaini exists in Meerut in LGD or Census 2011.",
+      "vilLgd": null,
+      "vilCode11": null,
+      "source": null
+    },
+    {
+      "id": 131,
+      "name": "Mandaula",
+      "district": "Meerut",
+      "block": "Kharkhoda",
+      "matchStatus": "UNMATCHED",
+      "matchNote": "No village named Mandaula exists in Meerut/Kharkhoda in LGD or Census 2011 (Madaul/Mandaula 119683 is in Ghaziabad/Loni; Sardhana has Mandora 118643).",
+      "vilLgd": null,
+      "vilCode11": null,
+      "source": null
+    },
+    {
+      "id": 133,
+      "name": "Daurau",
+      "district": "Meerut",
+      "block": "Daurala",
+      "matchStatus": "UNMATCHED",
+      "matchNote": "No village named Daurau exists in Meerut/Daurala in LGD or Census 2011 (Dhaurau 121487 is in Bulandshahr).",
+      "vilLgd": null,
+      "vilCode11": null,
+      "source": null
+    },
+    {
+      "id": 134,
+      "name": "Gura",
+      "district": "Meerut",
+      "block": "Rohta",
+      "matchStatus": "UNMATCHED",
+      "matchNote": "No village named Gura exists in Meerut/Rohta in LGD or Census 2011 (Hastinapur has Gurha 118837).",
+      "vilLgd": null,
+      "vilCode11": null,
+      "source": null
+    },
+    {
+      "id": 144,
+      "name": "Jewar Khurd",
+      "district": "Gautam Buddh Nagar",
+      "block": "Jewar",
+      "matchStatus": "UNMATCHED",
+      "matchNote": "No village named Jewar Khurd exists in GBN/Jewar in LGD or Census 2011 (Jewar Khader 120409 and Jewar Banger 120413 exist).",
+      "vilLgd": null,
+      "vilCode11": null,
+      "source": null
+    },
+    {
+      "id": 152,
+      "name": "Gheja",
+      "district": "Gautam Buddh Nagar",
+      "block": "Dankaur",
+      "matchStatus": "AMBIGUOUS",
+      "matchNote": "Directory lists both \"Gheja\" (#152) and \"Gejha Tilapat\" (#156) under GBN/Dankaur; #156 is mapped to Gejhatilpata Baad (942752), while Gejha (119115) also exists in Meerut.",
+      "vilLgd": null,
+      "vilCode11": null,
+      "source": null
+    },
+    {
+      "id": 168,
+      "name": "Mursan Rural",
+      "district": "Gautam Buddh Nagar",
+      "block": "Jewar",
+      "matchStatus": "UNMATCHED",
+      "matchNote": "No village named Mursan Rural exists in GBN/Jewar in LGD or Census 2011 (Mursan is in Hathras 800781).",
+      "vilLgd": null,
+      "vilCode11": null,
+      "source": null
+    },
+    {
+      "id": 169,
+      "name": "Miranpur",
+      "district": "Gautam Buddh Nagar",
+      "block": "Jewar",
+      "matchStatus": "UNMATCHED",
+      "matchNote": "No village named Miranpur exists in GBN/Jewar in LGD or Census 2011.",
+      "vilLgd": null,
+      "vilCode11": null,
+      "source": null
+    },
+    {
+      "id": 171,
+      "name": "Raniha",
+      "district": "Gautam Buddh Nagar",
+      "block": "Jewar",
+      "matchStatus": "AMBIGUOUS",
+      "matchNote": "No \"Raniha\" in LGD/Census; Jewar has both Ranhara (120384) and Ronija (120356).",
+      "vilLgd": null,
+      "vilCode11": null,
+      "source": null
+    },
+    {
+      "id": 172,
+      "name": "Khaikhera",
+      "district": "Gautam Buddh Nagar",
+      "block": "Jewar",
+      "matchStatus": "UNMATCHED",
+      "matchNote": "No village named Khaikhera exists in GBN/Jewar in LGD or Census 2011 (Khaikhera 118889 is in Meerut/Parikshitgarh).",
+      "vilLgd": null,
+      "vilCode11": null,
+      "source": null
+    },
+    {
+      "id": 186,
+      "name": "Jawa Rural",
+      "district": "Aligarh",
+      "block": "Jawan Sikandrpur",
+      "matchStatus": "AMBIGUOUS",
+      "matchNote": "Directory lists both \"Jawa Rural\" (#186) and \"Jawan Rural\" (#209) under Jawan Sikandrpur; #209 maps to Jawan Sikandpur (122471), while adjacent Jawan Vajidpur is 122472.",
+      "vilLgd": null,
+      "vilCode11": null,
+      "source": null
+    },
+    {
+      "id": 188,
+      "name": "Jaliha",
+      "district": "Aligarh",
+      "block": "Atrauli",
+      "matchStatus": "UNMATCHED",
+      "matchNote": "No village named Jaliha exists in Aligarh in LGD or Census 2011.",
+      "vilLgd": null,
+      "vilCode11": null,
+      "source": null
+    },
+    {
+      "id": 198,
+      "name": "Gaboli",
+      "district": "Aligarh",
+      "block": "Jawan Sikandrpur",
+      "matchStatus": "UNMATCHED",
+      "matchNote": "No village named Gaboli exists in Aligarh in LGD or Census 2011.",
+      "vilLgd": null,
+      "vilCode11": null,
+      "source": null
+    },
+    {
+      "id": 200,
+      "name": "Bijaigarh Rural",
+      "district": "Aligarh",
+      "block": "Akrabad",
+      "matchStatus": "AMBIGUOUS",
+      "matchNote": "Directory lists both \"Vijaygarh Rural\" (#194, mapped to Vijaigarh Dehat 122683) and \"Bijaigarh Rural\" (#200); Vijaigarh (NP) is 800772.",
+      "vilLgd": null,
+      "vilCode11": null,
+      "source": null
+    },
+    {
+      "id": 203,
+      "name": "Porah",
+      "district": "Aligarh",
+      "block": "Lodha",
+      "matchStatus": "UNMATCHED",
+      "matchNote": "Listed under Lodha (Aligarh), which has no Porah; Hathras/Sikandra Rao has Pora (123119) and Gangiri/Aligarh has Paraura (122266).",
+      "vilLgd": null,
+      "vilCode11": null,
+      "source": null
+    },
+    {
+      "id": 214,
+      "name": "Khonda",
+      "district": "Aligarh",
+      "block": "Gonda",
+      "matchStatus": "UNMATCHED",
+      "matchNote": "Listed under Gonda (Aligarh), which has no Khonda; Hathras/Sadabad has Khonda (123545).",
+      "vilLgd": null,
+      "vilCode11": null,
+      "source": null
+    },
+    {
+      "id": 218,
+      "name": "Mitholi",
+      "district": "Aligarh",
+      "block": "Gonda",
+      "matchStatus": "UNMATCHED",
+      "matchNote": "No exact LGD village match found in same district.",
+      "vilLgd": null,
+      "vilCode11": null,
+      "source": null
+    },
+    {
+      "id": 221,
+      "name": "Dawoodpur",
+      "district": "Aligarh",
+      "block": "Lodha",
+      "matchStatus": "UNMATCHED",
+      "matchNote": "No village named Dawoodpur exists in Aligarh/Lodha in LGD or Census 2011 (Jawan has Daoopur Kota 122024).",
+      "vilLgd": null,
+      "vilCode11": null,
+      "source": null
+    },
+    {
+      "id": 222,
+      "name": "Gahna",
+      "district": "Aligarh",
+      "block": "Dhanipur",
+      "matchStatus": "UNMATCHED",
+      "matchNote": "No village named Gahna exists in Aligarh/Dhanipur in LGD or Census 2011 (Anupshahr/Bulandshahr has Gahana Govardhanpur 121053).",
+      "vilLgd": null,
+      "vilCode11": null,
+      "source": null
+    },
+    {
+      "id": 225,
+      "name": "Narsinghpur",
+      "district": "Aligarh",
+      "block": "Khair",
+      "matchStatus": "UNMATCHED",
+      "matchNote": "No village named Narsinghpur exists in Aligarh/Khair in LGD or Census 2011.",
+      "vilLgd": null,
+      "vilCode11": null,
+      "source": null
+    },
+    {
+      "id": 239,
+      "name": "Khanpur Rural",
+      "district": "Bulandshahr",
+      "block": "Jahangirabad",
+      "matchStatus": "AMBIGUOUS",
+      "matchNote": "Jahangirabad block has both Khanpura (121018) and Khanpur Majra (120991), while Khanpur (120567) is in Sikandrabad.",
+      "vilLgd": null,
+      "vilCode11": null,
+      "source": null
+    },
+    {
+      "id": 243,
+      "name": "Kakore Rural",
+      "district": "Bulandshahr",
+      "block": "Sikandrabad",
+      "matchStatus": "UNMATCHED",
+      "matchNote": "Directory lists Kakore Rural under Bulandshahr/Sikandrabad; Kakor/Kakod (120463, #165) is in adjacent Gautam Buddh Nagar.",
+      "vilLgd": null,
+      "vilCode11": null,
+      "source": null
+    },
+    {
+      "id": 247,
+      "name": "Arni",
+      "district": "Bulandshahr",
+      "block": "Khurja",
+      "matchStatus": "AMBIGUOUS",
+      "matchNote": "No single \"Arni\" in Khurja; Khurja has Arniya Mansoorpur (121588) & Arnia Mozpur (121589), while Araniya has Arnia Khurd (121667).",
+      "vilLgd": null,
+      "vilCode11": null,
+      "source": null
+    },
+    {
+      "id": 250,
+      "name": "Akbarpur Rural",
+      "district": "Bulandshahr",
+      "block": "Sikandrabad",
+      "matchStatus": "AMBIGUOUS",
+      "matchNote": "Listed under Sikandrabad block; Bulandshahr has Margubpur/Akbarpur (120761, Bulandshahr), Akbarpur Jhojha (120609, Gulaothi), and Akbarpur (121212, Debai).",
+      "vilLgd": null,
+      "vilCode11": null,
+      "source": null
+    },
+    {
+      "id": 251,
+      "name": "Jahangirpur Rural",
+      "district": "Bulandshahr",
+      "block": "Khurja",
+      "matchStatus": "UNMATCHED",
+      "matchNote": "Directory lists Jahangirpur Rural under Bulandshahr/Khurja; Jahangirpur (NP) (800744) is in adjacent Gautam Buddh Nagar, while Khurja has Jahanpur (121653).",
+      "vilLgd": null,
+      "vilCode11": null,
+      "source": null
+    },
+    {
+      "id": 252,
+      "name": "Bilaspur Rural",
+      "district": "Bulandshahr",
+      "block": "Sikandrabad",
+      "matchStatus": "UNMATCHED",
+      "matchNote": "Directory lists Bilaspur Rural under Bulandshahr/Sikandrabad; Bilaspur (NP) (800741, #146) is in adjacent Gautam Buddh Nagar.",
+      "vilLgd": null,
+      "vilCode11": null,
+      "source": null
+    },
+    {
+      "id": 253,
+      "name": "Dankaur Border Rural",
+      "district": "Bulandshahr",
+      "block": "Sikandrabad",
+      "matchStatus": "UNMATCHED",
+      "matchNote": "Border reference label \"Dankaur Border Rural\" in Bulandshahr does not correspond to a distinct LGD village (Dankaur is in GBN 120318/120348).",
+      "vilLgd": null,
+      "vilCode11": null,
+      "source": null
+    },
+    {
+      "id": 254,
+      "name": "Rabupura Border Rural",
+      "district": "Bulandshahr",
+      "block": "Khurja",
+      "matchStatus": "UNMATCHED",
+      "matchNote": "Border reference label \"Rabupura Border Rural\" in Bulandshahr does not correspond to a distinct LGD village (Rabupura is in GBN 120359).",
+      "vilLgd": null,
+      "vilCode11": null,
+      "source": null
+    },
+    {
+      "id": 255,
+      "name": "Jawa Rural",
+      "district": "Bulandshahr",
+      "block": "Lakhaoti",
+      "matchStatus": "UNMATCHED",
+      "matchNote": "Directory lists Jawa Rural in Bulandshahr/Lakhaoti; no Jawa exists in Bulandshahr (Jawan is in Aligarh #186).",
+      "vilLgd": null,
+      "vilCode11": null,
+      "source": null
+    },
+    {
+      "id": 256,
+      "name": "Gangagarh",
+      "district": "Bulandshahr",
+      "block": "B.B. Nagar",
+      "matchStatus": "AMBIGUOUS",
+      "matchNote": "Listed under B.B. Nagar block; Bulandshahr has two Ganga Garh villages outside B.B. Nagar (121471 Shikarpur and 121306 Dibai).",
+      "vilLgd": null,
+      "vilCode11": null,
+      "source": null
+    },
+    {
+      "id": 258,
+      "name": "Chandok",
+      "district": "Bulandshahr",
+      "block": "Siyana",
+      "matchStatus": "AMBIGUOUS",
+      "matchNote": "Listed under Siyana block; LGD has Aurangabad Chandok in Shikarpur (121368) and soi=AURANGABAD CHANDOKH in Jahangirabad (121020 Jugasana Kalan).",
+      "vilLgd": null,
+      "vilCode11": null,
+      "source": null
+    },
+    {
+      "id": 263,
+      "name": "Gesupur",
+      "district": "Bulandshahr",
+      "block": "Bulandshahr",
+      "matchStatus": "AMBIGUOUS",
+      "matchNote": "Listed under Bulandshahr block; Bulandshahr has Gesupur in Sikandrabad (120472) and Gasupur/Gesupur in Unchagaon (120915).",
+      "vilLgd": null,
+      "vilCode11": null,
+      "source": null
+    },
+    {
+      "id": 267,
+      "name": "Pratapipur",
+      "district": "Bulandshahr",
+      "block": "Anupshahr",
+      "matchStatus": "UNMATCHED",
+      "matchNote": "Listed under Anupshahr (Bulandshahr), which has no Pratapipur (B.B. Nagar has Partapur 120589; Siana has Palipartapur 120979).",
+      "vilLgd": null,
+      "vilCode11": null,
+      "source": null
+    }
+  ]
+}

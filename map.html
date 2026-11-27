@@ -11,15 +11,17 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
     <!-- Tabler Icons Webfont (Pinned) -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.22.0/tabler-icons.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.22.0/dist/tabler-icons.min.css">
     <!-- Leaflet Map CSS -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <!-- Main Stylesheet with Cache Busting -->
     <link rel="stylesheet" href="styles.css?v=5.0">
     <!-- Production Theme Overrides -->
     <link rel="stylesheet" href="theme.css?v=1.0">
+    <!-- Live Map Specific Styles -->
+    <link rel="stylesheet" href="css/map.css?v=1.2">
     <style>
-        svg { max-width: 24px !important; max-height: 24px !important; width: 24px !important; height: 24px !important; flex-shrink: 0 !important; }
+        .navbar svg, .sidebar-menu svg, .theme-toggle-btn svg, .mobile-menu-btn svg { max-width: 24px !important; max-height: 24px !important; width: 24px !important; height: 24px !important; flex-shrink: 0 !important; }
     </style>
     <script>
         let _sidebarToggleTimer = 0;
@@ -140,33 +142,132 @@
                     <a href="index.html" data-i18n="breadcrumb_home">Home</a> &bull; <span data-i18n="map_breadcrumb">Live Map</span>
                 </div>
                 <h1 data-i18n="map_header_title">Western UP Interactive Village Map</h1>
-                <p data-i18n="map_header_desc">Real-time geographic visualization of 46+ census-verified villages across Hapur, Ghaziabad, Meerut, Bulandshahr, Noida, and Greater Noida. Click any village marker to inspect ongoing infrastructure projects and census population.</p>
+                <p id="map-header-desc">Interactive village-level GIS map of 270 directory villages across Ghaziabad, Hapur, Meerut, Gautam Buddh Nagar, Aligarh, and Bulandshahr — displaying 223 LGD &amp; Census 2011 verified boundaries with transparent reporting for 47 unresolved entries.</p>
             </div>
         </section>
 
-        <!-- Map Container Section -->
-        <section class="section map-section" style="padding-top: 1rem;">
+        <!-- Interactive Live Map Section -->
+        <section class="section map-section">
             <div class="section-container">
-                <div class="map-container glass-card" id="village-map" style="height: 560px;"></div>
-                
-                <div style="display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 1.5rem; justify-content: center;">
-                    <div style="background: var(--bg-secondary); padding: 0.6rem 1.2rem; border-radius: 10px; border: 1px solid var(--glass-border); font-size: 0.85rem; color: var(--text-secondary);">
-                        <strong style="color: #f59e0b;">● Hapur:</strong> 12 Villages
+                <!-- Honest Coverage KPI Strip -->
+                <div class="map-stats-strip">
+                    <button type="button" class="map-stat-card active" data-stat-filter="ALL">
+                        <span class="map-stat-value" id="stat-total-val">270</span>
+                        <span class="map-stat-label" id="stat-total-label">Directory Villages</span>
+                        <span class="map-stat-sub" id="stat-total-sub">6 West UP districts (45 each)</span>
+                    </button>
+                    <button type="button" class="map-stat-card stat-verified" data-stat-filter="MAPPED">
+                        <span class="map-stat-value" id="stat-matched-val">223</span>
+                        <span class="map-stat-label" id="stat-matched-label">Verified Boundaries</span>
+                        <span class="map-stat-sub" id="stat-matched-sub">82.6% of directory mapped</span>
+                    </button>
+                </div>
+
+                <!-- Search, District Filter & Layer Controls -->
+                <div class="map-controls-card">
+                    <div class="map-controls-top">
+                        <div class="map-search-wrap">
+                            <svg class="map-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <path d="m21 21-4.35-4.35"></path>
+                            </svg>
+                            <input
+                                type="text"
+                                id="map-village-search"
+                                class="map-search-input"
+                                placeholder="Search 270 villages by name, block, district or LGD code..."
+                                autocomplete="off"
+                            >
+                            <button type="button" id="map-search-clear" class="map-search-clear" aria-label="Clear search">&times;</button>
+                            <div id="map-search-dropdown" class="map-search-dropdown" role="listbox"></div>
+                        </div>
+
+                        <select id="map-status-filter" class="map-select-filter" aria-label="Filter by boundary verification source"></select>
+
+                        <button type="button" id="map-reset-btn" class="map-reset-btn">
+                            <span aria-hidden="true">&#8634;</span>
+                            <span id="map-reset-btn-text">Reset View</span>
+                        </button>
                     </div>
-                    <div style="background: var(--bg-secondary); padding: 0.6rem 1.2rem; border-radius: 10px; border: 1px solid var(--glass-border); font-size: 0.85rem; color: var(--text-secondary);">
-                        <strong style="color: #3b82f6;">● Ghaziabad:</strong> 8 Villages
+
+                    <div class="map-controls-bottom">
+                        <div class="map-district-pills" id="map-district-pills"></div>
+                        <div class="map-layer-toggles">
+                            <label class="map-toggle-label">
+                                <input type="checkbox" id="map-toggle-districts" checked>
+                                <span id="map-toggle-districts-text">Districts</span>
+                            </label>
+                            <label class="map-toggle-label">
+                                <input type="checkbox" id="map-toggle-polygons" checked>
+                                <span id="map-toggle-polygons-text">Boundaries</span>
+                            </label>
+                            <label class="map-toggle-label">
+                                <input type="checkbox" id="map-toggle-markers" checked>
+                                <span id="map-toggle-markers-text">Markers</span>
+                            </label>
+                        </div>
                     </div>
-                    <div style="background: var(--bg-secondary); padding: 0.6rem 1.2rem; border-radius: 10px; border: 1px solid var(--glass-border); font-size: 0.85rem; color: var(--text-secondary);">
-                        <strong style="color: #10b981;">● Meerut:</strong> 8 Villages
+                </div>
+
+                <!-- Map + Searchable Village Explorer Split View -->
+                <div class="map-workspace">
+                    <div class="map-canvas-panel">
+                        <div id="live-village-map"></div>
+                        <div class="map-basemap-switch" role="group" aria-label="Basemap switcher">
+                            <button type="button" id="basemap-osm-btn" class="map-basemap-btn active">Street Map</button>
+                            <button type="button" id="basemap-sat-btn" class="map-basemap-btn">Satellite</button>
+                        </div>
+                        <div class="map-status-banner" id="map-status-banner" role="status">
+                            <div>
+                                <div class="map-status-banner-title" id="map-status-banner-title"></div>
+                                <div class="map-status-banner-desc" id="map-status-banner-desc"></div>
+                            </div>
+                            <button type="button" id="map-status-banner-close" class="map-status-banner-close" aria-label="Close notice">&times;</button>
+                        </div>
                     </div>
-                    <div style="background: var(--bg-secondary); padding: 0.6rem 1.2rem; border-radius: 10px; border: 1px solid var(--glass-border); font-size: 0.85rem; color: var(--text-secondary);">
-                        <strong style="color: #ec4899;">● Bulandshahr:</strong> 7 Villages
+
+                    <aside class="map-list-panel" aria-label="Searchable Village Explorer">
+                        <div class="map-list-header">
+                            <span class="map-list-title" id="map-list-title">Village Explorer</span>
+                            <span class="map-list-count" id="map-list-count">223/223</span>
+                        </div>
+                        <div class="map-village-list" id="map-village-list"></div>
+                    </aside>
+                </div>
+
+                <!-- District Legend & Attributions -->
+                <div class="map-legend-bar">
+                    <div class="map-legend-items" id="map-legend-items"></div>
+                    <div style="font-size:0.75rem;color:var(--text-muted);">
+                        Boundary Data: <a href="https://lgdirectory.gov.in" target="_blank" rel="noopener" style="color:var(--accent);">LGD / BharatMaps</a> &amp; Census 2011 (PC11 / SHRUG v2.0)
                     </div>
-                    <div style="background: var(--bg-secondary); padding: 0.6rem 1.2rem; border-radius: 10px; border: 1px solid var(--glass-border); font-size: 0.85rem; color: var(--text-secondary);">
-                        <strong style="color: #8b5cf6;">● Noida:</strong> 5 Villages
-                    </div>
-                    <div style="background: var(--bg-secondary); padding: 0.6rem 1.2rem; border-radius: 10px; border: 1px solid var(--glass-border); font-size: 0.85rem; color: var(--text-secondary);">
-                        <strong style="color: #06b6d4;">● Greater Noida:</strong> 6 Villages
+                </div>
+
+                <!-- Honest LGD Verification & Unmatched Audit Panel -->
+                <div class="map-audit-card">
+                    <button type="button" class="map-audit-toggle" id="map-audit-toggle" aria-expanded="false">
+                        <div>
+                            <div class="map-audit-toggle-title" id="map-audit-title">LGD Verification &amp; Unmatched Villages Audit (47 Unplotted)</div>
+                            <div class="map-audit-toggle-sub" id="map-audit-sub">Inspect why 13 ambiguous and 34 unmatched records are intentionally omitted rather than assigned fake pins</div>
+                        </div>
+                        <span id="map-audit-chevron" style="font-size:1.25rem;color:var(--text-muted);">&#9662;</span>
+                    </button>
+                    <div class="map-audit-body" id="map-audit-body">
+                        <div class="map-audit-dist-grid" id="map-audit-dist-grid"></div>
+                        <div class="map-unresolved-table-wrap">
+                            <table class="map-unresolved-table">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Village</th>
+                                        <th>District / Block</th>
+                                        <th>Status</th>
+                                        <th>Honest Audit Finding</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="map-unresolved-tbody"></tbody>
+                            </table>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -192,5 +293,6 @@
     <script src="app.js?v=5.1"></script>
     <script src="lang/hi.js?v=5.1" defer></script>
     <script src="js/i18n.js?v=5.1" defer></script>
+    <script src="js/map.js?v=1.2" defer></script>
 </body>
 </html>

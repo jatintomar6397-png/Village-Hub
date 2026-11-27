@@ -3,7 +3,7 @@ const Complaint = require('../models/Complaint');
 const auth = require('../middleware/auth');
 const admin = require('../middleware/admin');
 const { getMongoConnected, JsonStore } = require('../config/db');
-const { supabaseAdmin, isConfigured, isAvailable } = require('../config/supabase');
+const { supabaseAdmin, getReadClient, isConfigured, isAdminAvailable, isFallbackError } = require('../config/supabase');
 
 const router = express.Router();
 const complaintStore = new JsonStore('complaints');
@@ -40,7 +40,8 @@ router.post('/', async (req, res) => {
       return res.status(400).json({ success: false, message: 'Name, phone, village, and category are required' });
     }
 
-    if (isConfigured && supabaseAdmin && isAvailable && isAvailable()) {
+    const writeClient = isAdminAvailable() ? supabaseAdmin : getReadClient();
+    if (isConfigured && writeClient) {
       const complaintId = generateComplaintId();
       const insertData = {
         complaint_id: complaintId,
@@ -56,14 +57,27 @@ router.post('/', async (req, res) => {
         user_id: (userId && userId.length === 36) ? userId : null // UUID check
       };
 
-      const { data, error } = await supabaseAdmin
+      const { data, error } = await writeClient
         .from('complaints')
         .insert(insertData)
         .select()
         .single();
 
-      if (error) throw error;
-      return res.status(201).json({ success: true, data: formatComplaint(data) });
+      if (!error) {
+        return res.status(201).json({ success: true, data: formatComplaint(data) });
+      }
+      if (!isAdminAvailable() && error.code === '42501') {
+        const { error: insertOnlyErr } = await writeClient.from('complaints').insert(insertData);
+        if (!insertOnlyErr) {
+          return res.status(201).json({
+            success: true,
+            data: formatComplaint({ id: generateId(), ...insertData, created_at: new Date().toISOString() })
+          });
+        }
+        if (!isFallbackError(insertOnlyErr)) throw insertOnlyErr;
+      } else if (!isFallbackError(error)) {
+        throw error;
+      }
     }
 
     if (isProduction) {
@@ -100,7 +114,7 @@ router.post('/', async (req, res) => {
 // GET /api/complaints (authenticated)
 router.get('/', auth, async (req, res) => {
   try {
-    if (isConfigured && supabaseAdmin && isAvailable && isAvailable()) {
+    if (isConfigured && supabaseAdmin && isAdminAvailable()) {
       let query = supabaseAdmin.from('complaints').select('*').order('created_at', { ascending: false });
 
       if (req.user.role !== 'admin') {
@@ -148,17 +162,21 @@ router.get('/', auth, async (req, res) => {
 router.get('/track/:query', async (req, res) => {
   try {
     const { query } = req.params;
+    const safeQuery = String(query || '').replace(/[,()]/g, '').trim();
+    const readClient = isAdminAvailable() ? supabaseAdmin : getReadClient();
 
-    if (isConfigured && supabaseAdmin && isAvailable && isAvailable()) {
-      const { data, error } = await supabaseAdmin
+    if (isConfigured && readClient) {
+      const { data, error } = await readClient
         .from('complaints')
         .select('*')
-        .or(`complaint_id.eq.${query},phone.eq.${query}`)
+        .or(`complaint_id.eq.${safeQuery},phone.eq.${safeQuery}`)
         .order('created_at', { ascending: false });
 
-      if (error) throw error;
-      const formatted = (data || []).map(formatComplaint);
-      return res.json({ success: true, data: formatted });
+      if (!error) {
+        const formatted = (data || []).map(formatComplaint);
+        return res.json({ success: true, data: formatted });
+      }
+      if (!isFallbackError(error)) throw error;
     }
 
     if (isProduction) {
@@ -194,7 +212,7 @@ router.put('/:id/status', [auth, admin], async (req, res) => {
       return res.status(400).json({ success: false, message: 'Invalid complaint status' });
     }
 
-    if (isConfigured && supabaseAdmin && isAvailable && isAvailable()) {
+    if (isConfigured && supabaseAdmin && isAdminAvailable()) {
       // Find and update by UUID or complaint_id
       const { data, error } = await supabaseAdmin
         .from('complaints')

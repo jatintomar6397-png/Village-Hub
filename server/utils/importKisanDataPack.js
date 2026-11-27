@@ -1,7 +1,7 @@
 /**
- * Secure, idempotent CLI importer for server/data/kisan_corner_data_pack.json.
+ * Secure, idempotent CLI importer for Kisan Corner JSON packs.
  * Authenticates via POST /api/auth/login (standard admin JWT auth; no service-role keys exposed)
- * and imports mapped records through POST /api/kisan/import.
+ * and imports mapped records through POST /api/kisan/import, respecting metadata.sections_to_import.
  */
 require('dotenv').config({ path: require('path').join(__dirname, '..', '..', '.env') });
 const fs = require('fs');
@@ -10,7 +10,7 @@ const http = require('http');
 const { spawn } = require('child_process');
 const { mapDataPack } = require('./kisanDataPackMapper');
 
-const PACK_PATH = path.join(__dirname, '..', 'data', 'kisan_corner_data_pack.json');
+const DEFAULT_PACK_PATH = path.join(__dirname, '..', 'data', 'kisan_corner_data_pack.json');
 
 function waitForHealth(baseUrl, retries = 30, delay = 400) {
     return new Promise((resolve, reject) => {
@@ -41,14 +41,14 @@ async function isServerRunning(baseUrl) {
 async function runImport(options = {}) {
     const port = options.port || process.env.PORT || 5000;
     const baseUrl = options.baseUrl || `http://localhost:${port}`;
-    const packPath = options.packPath || PACK_PATH;
+    const packPath = options.packPath || DEFAULT_PACK_PATH;
 
     if (!fs.existsSync(packPath)) {
         throw new Error(`Data pack not found: ${packPath}`);
     }
 
     const rawPack = JSON.parse(fs.readFileSync(packPath, 'utf8'));
-    const { sections } = mapDataPack(rawPack);
+    const { sections, allowedSections } = mapDataPack(rawPack);
 
     let spawnedServer = null;
     if (!(await isServerRunning(baseUrl))) {
@@ -88,6 +88,17 @@ async function runImport(options = {}) {
 
         const report = {};
         for (const item of importPlan) {
+            if (item.mapped.skippedSection) {
+                report[item.label] = {
+                    sourceCount: 0,
+                    imported: 0,
+                    skippedDuplicates: 0,
+                    skippedSection: true,
+                    rejected: []
+                };
+                continue;
+            }
+
             const resp = await fetch(`${baseUrl}/api/kisan/import`, {
                 method: 'POST',
                 headers: {
@@ -108,6 +119,7 @@ async function runImport(options = {}) {
                 sourceCount: item.mapped.records.length + item.mapped.rejected.length,
                 imported: body.imported,
                 skippedDuplicates: body.skipped,
+                skippedSection: false,
                 rejected: [...item.mapped.rejected, ...(body.rejected || [])]
             };
         }
@@ -129,7 +141,7 @@ async function runImport(options = {}) {
             };
         }
 
-        return { report, persisted };
+        return { packPath, allowedSections, report, persisted };
     } finally {
         if (spawnedServer) {
             spawnedServer.kill('SIGTERM');
@@ -137,11 +149,31 @@ async function runImport(options = {}) {
     }
 }
 
+function parseCliArgs(argv) {
+    const out = {};
+    for (let i = 0; i < argv.length; i++) {
+        if ((argv[i] === '--file' || argv[i] === '-f') && argv[i + 1]) {
+            out.packPath = path.resolve(argv[++i]);
+        } else if (!argv[i].startsWith('-') && !out.packPath) {
+            out.packPath = path.resolve(argv[i]);
+        }
+    }
+    return out;
+}
+
 if (require.main === module) {
-    runImport()
-        .then(({ report, persisted }) => {
-            console.log('\n=== Kisan Corner Import Report ===');
+    const cliOpts = parseCliArgs(process.argv.slice(2));
+    runImport(cliOpts)
+        .then(({ packPath, allowedSections, report, persisted }) => {
+            console.log(`\n=== Kisan Corner Import Report (${path.basename(packPath)}) ===`);
+            if (allowedSections) {
+                console.log('sections_to_import:', allowedSections.join(', '));
+            }
             for (const [section, stats] of Object.entries(report)) {
+                if (stats.skippedSection) {
+                    console.log(`- ${section}: SKIPPED (excluded by metadata.sections_to_import)`);
+                    continue;
+                }
                 console.log(
                     `- ${section}: source=${stats.sourceCount}, imported=${stats.imported}, skippedDuplicates=${stats.skippedDuplicates}, rejected=${stats.rejected.length}`
                 );

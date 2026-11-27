@@ -33,12 +33,16 @@ app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 app.get('/api/health', async (req, res) => {
     let dbStatus = {
         provider: isConfigured ? 'supabase' : (getMongoConnected() ? 'mongodb' : 'json_fallback'),
-        connected: false
+        connected: false,
+        adminConnected: false,
+        anonConnected: false
     };
 
     if (isConfigured) {
         const conn = await testConnection();
-        dbStatus.connected = conn.connected;
+        dbStatus.connected = Boolean(conn.connected);
+        dbStatus.adminConnected = Boolean(conn.adminConnected);
+        dbStatus.anonConnected = Boolean(conn.anonConnected);
     } else if (getMongoConnected()) {
         dbStatus.connected = true;
     } else {
@@ -82,6 +86,11 @@ app.use('/api/kisan', require('./routes/kisan'));
 app.use('/api/education', require('./routes/education'));
 app.use('/api/panchayat-funds', require('./routes/panchayatFunds'));
 app.use('/api/settings', require('./routes/settings'));
+
+// Unknown API routes return clean JSON 404 rather than HTML catch-all
+app.use('/api', (req, res) => {
+    res.status(404).json({ success: false, message: 'API route not found' });
+});
 
 // Catch-all: serve index.html for any non-API, non-static route
 app.get('*', (req, res) => {

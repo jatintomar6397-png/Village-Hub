@@ -5,7 +5,14 @@
 const express = require('express');
 const auth = require('../middleware/auth');
 const admin = require('../middleware/admin');
-const { supabaseAdmin, isConfigured, isAvailable } = require('../config/supabase');
+const {
+    supabaseAdmin,
+    isConfigured,
+    isAvailable,
+    isAdminAvailable,
+    getReadClient,
+    isFallbackError
+} = require('../config/supabase');
 const { JsonStore } = require('../config/db');
 const {
     SECTION_CONFIGS,
@@ -17,7 +24,7 @@ const {
 
 const router = express.Router();
 
-const isSchemaError = (err) => err && (err.code === 'PGRST205' || (err.message && err.message.includes('schema cache')));
+const isSchemaError = (err) => isFallbackError(err);
 const normalizeItem = (item) => (item ? { ...item, id: item.id || item._id } : item);
 
 // Strip non-SQL metadata fields if inserting/updating against Supabase SQL tables
@@ -44,7 +51,7 @@ const pickSqlFields = (tableName, record) => {
     return out;
 };
 
-const useSupabase = () => Boolean(isConfigured && supabaseAdmin && isAvailable && isAvailable());
+const useSupabase = () => Boolean(isConfigured && isAdminAvailable());
 
 // Persist expired state in JsonStore when a weather advisory's validity period has passed
 const syncWeatherExpiryInStore = (store, today) => {
@@ -150,7 +157,11 @@ const crudFor = (tableName, allowedFields) => {
             }
             list.sort((a, b) => {
                 if (a.is_expired !== b.is_expired) return a.is_expired ? 1 : -1;
-                return String(b.advisory_date || '').localeCompare(String(a.advisory_date || ''));
+                const advCmp = String(b.advisory_date || '').localeCompare(String(a.advisory_date || ''));
+                if (advCmp !== 0) return advCmp;
+                const vfCmp = String(a.valid_from || '').localeCompare(String(b.valid_from || ''));
+                if (vfCmp !== 0) return vfCmp;
+                return String(a.district || '').localeCompare(String(b.district || ''));
             });
         }
 
@@ -173,8 +184,9 @@ const crudFor = (tableName, allowedFields) => {
         // GET all records with optional filters
         getAll: async (req, res) => {
             try {
-                if (useSupabase()) {
-                    let query = supabaseAdmin.from(tableName).select('*');
+                const readClient = getReadClient();
+                if (isConfigured && readClient && isAvailable()) {
+                    let query = readClient.from(tableName).select('*');
                     if (req.query.district && tableName !== 'crop_calendar' && tableName !== 'weather_advisories') {
                         query = query.eq('district', req.query.district);
                     }
@@ -185,10 +197,24 @@ const crudFor = (tableName, allowedFields) => {
                     if (req.query.geographic_level) query = query.eq('geographic_level', req.query.geographic_level);
                     const { data, error } = await query.order('id', { ascending: true });
                     if (!error) {
-                        const filtered = filterAndSort(data || [], req.query);
-                        return res.json({ success: true, data: filtered, count: filtered.length });
+                        if (data && data.length > 0) {
+                            const filtered = filterAndSort(data, req.query);
+                            return res.json({ success: true, data: filtered, count: filtered.length });
+                        }
+                        // If table in Supabase has 0 rows (unseeded) while local JSON dataset exists, serve local JSON cleanly
+                        if (store.getAll().length > 0) {
+                            const { count: totalRows, error: cntErr } = await readClient
+                                .from(tableName)
+                                .select('id', { count: 'exact', head: true });
+                            if (!cntErr && totalRows > 0) {
+                                return res.json({ success: true, data: [], count: 0 });
+                            }
+                        } else {
+                            return res.json({ success: true, data: [], count: 0 });
+                        }
+                    } else if (!isSchemaError(error)) {
+                        throw error;
                     }
-                    if (!isSchemaError(error)) throw error;
                 }
 
                 // Fallback to local JsonStore
@@ -208,14 +234,16 @@ const crudFor = (tableName, allowedFields) => {
             try {
                 const { id } = req.params;
                 const today = getTodayIST();
-                if (useSupabase()) {
-                    const { data, error } = await supabaseAdmin.from(tableName).select('*').eq('id', id).maybeSingle();
-                    if (!error) {
-                        if (!data) return res.status(404).json({ success: false, message: 'Record not found' });
+                const readClient = getReadClient();
+                if (isConfigured && readClient && isAvailable()) {
+                    const { data, error } = await readClient.from(tableName).select('*').eq('id', id).maybeSingle();
+                    if (!error && data) {
                         const normalized = tableName === 'weather_advisories' ? enrichWeatherRecord(data, today) : data;
                         return res.json({ success: true, data: normalized });
                     }
-                    if (!isSchemaError(error)) throw error;
+                    if (error && !isSchemaError(error) && String(error.code) !== '22P02') {
+                        throw error;
+                    }
                 }
 
                 if (tableName === 'weather_advisories') syncWeatherExpiryInStore(store, today);
@@ -330,7 +358,8 @@ router.delete('/crop-calendar/:id', [auth, admin], cropCalendar.remove);
 
 // --- Mandi Prices ---
 const mandiFields = ['commodity', 'variety', 'mandi_name', 'district', 'min_price', 'max_price',
-    'modal_price', 'price_unit', 'price_date', 'source', 'source_url', 'data_type', 'is_verified'];
+    'modal_price', 'price_unit', 'price_date', 'price_type', 'explanation', 'last_checked_at',
+    'source', 'source_url', 'data_type', 'is_verified'];
 const mandiPrices = crudFor('mandi_prices', mandiFields);
 
 router.get('/mandi-prices', mandiPrices.getAll);
@@ -343,6 +372,9 @@ router.delete('/mandi-prices/:id', [auth, admin], mandiPrices.remove);
 const weatherFields = ['district', 'block_name', 'advisory_type', 'title', 'description',
     'temperature_min', 'temperature_max', 'rainfall_info', 'warnings', 'forecast_period',
     'valid_from', 'valid_to', 'crop', 'severity', 'status', 'is_expired',
+    'forecast_condition', 'precipitation_day_pct', 'precipitation_night_pct',
+    'air_quality_outlook', 'official_imd_warning', 'warning_scope', 'warning_issued_on',
+    'farmer_guidance', 'data_type', 'retrieved_at', 'source_note',
     'source', 'source_url', 'advisory_date', 'is_verified'];
 const weatherAdvisories = crudFor('weather_advisories', weatherFields);
 

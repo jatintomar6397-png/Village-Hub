@@ -5,11 +5,17 @@
 const express = require('express');
 const auth = require('../middleware/auth');
 const admin = require('../middleware/admin');
-const { supabaseAdmin, isConfigured, isAvailable } = require('../config/supabase');
+const {
+    supabaseAdmin,
+    isConfigured,
+    isAvailable,
+    isAdminAvailable,
+    getReadClient,
+    isFallbackError
+} = require('../config/supabase');
 const { JsonStore } = require('../config/db');
 
 const router = express.Router();
-const isProduction = process.env.NODE_ENV === 'production';
 
 // --- Generic CRUD helper with JsonStore fallback ---
 const crudFor = (tableName, allowedFields) => {
@@ -21,13 +27,14 @@ const crudFor = (tableName, allowedFields) => {
         return data;
     };
 
-    const isSchemaError = (err) => err && (err.code === 'PGRST205' || (err.message && err.message.includes('schema cache')));
+    const isSchemaError = (err) => isFallbackError(err);
 
     return {
         getAll: async (req, res) => {
             try {
-                if (isConfigured && supabaseAdmin && isAvailable && isAvailable()) {
-                    let query = supabaseAdmin.from(tableName).select('*');
+                const readClient = getReadClient();
+                if (isConfigured && readClient && isAvailable()) {
+                    let query = readClient.from(tableName).select('*');
                     if (req.query.district) query = query.eq('district', req.query.district);
                     if (req.query.village) query = query.eq('village', req.query.village);
                     if (req.query.block_name) query = query.eq('block_name', req.query.block_name);
@@ -75,13 +82,14 @@ const crudFor = (tableName, allowedFields) => {
         getOne: async (req, res) => {
             try {
                 const { id } = req.params;
-                if (isConfigured && supabaseAdmin && isAvailable && isAvailable()) {
-                    const { data, error } = await supabaseAdmin.from(tableName).select('*').eq('id', id).maybeSingle();
+                const readClient = getReadClient();
+                if (isConfigured && readClient && isAvailable()) {
+                    const { data, error } = await readClient.from(tableName).select('*').eq('id', id).maybeSingle();
                     if (!error) {
                         if (!data) return res.status(404).json({ success: false, message: 'Record not found' });
                         return res.json({ success: true, data });
                     }
-                    if (!isSchemaError(error)) throw error;
+                    if (!isSchemaError(error) && String(error.code) !== '22P02') throw error;
                 }
 
                 const item = store.getById(id);
@@ -94,7 +102,7 @@ const crudFor = (tableName, allowedFields) => {
                 const record = pickFields(req.body);
                 if (req.user) record.updated_by = req.user.email || req.user.id;
 
-                if (isConfigured && supabaseAdmin && isAvailable && isAvailable()) {
+                if (isConfigured && isAdminAvailable()) {
                     const { data, error } = await supabaseAdmin.from(tableName).insert(record).select().single();
                     if (!error) {
                         return res.status(201).json({ success: true, data });
@@ -112,7 +120,7 @@ const crudFor = (tableName, allowedFields) => {
                 const record = pickFields(req.body);
                 if (req.user) record.updated_by = req.user.email || req.user.id;
 
-                if (isConfigured && supabaseAdmin && isAvailable && isAvailable()) {
+                if (isConfigured && isAdminAvailable()) {
                     const { data, error } = await supabaseAdmin.from(tableName).update(record).eq('id', id).select().maybeSingle();
                     if (!error) {
                         if (!data) return res.status(404).json({ success: false, message: 'Record not found' });
@@ -129,7 +137,7 @@ const crudFor = (tableName, allowedFields) => {
         remove: async (req, res) => {
             try {
                 const { id } = req.params;
-                if (isConfigured && supabaseAdmin && isAvailable && isAvailable()) {
+                if (isConfigured && isAdminAvailable()) {
                     try {
                         const { data, error } = await supabaseAdmin.from(tableName).delete().eq('id', id).select();
                         if (!error && data && data.length > 0) {

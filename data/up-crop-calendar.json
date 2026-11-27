@@ -1,0 +1,276 @@
+{
+  "meta": {
+    "region": { "hi": "उत्तर प्रदेश", "en": "Uttar Pradesh" },
+    "lastReviewed": "2026-11",
+    "source": { "hi": "ICAR / यूपी कृषि विभाग / कृषि विज्ञान केंद्र (KVK) की आम सलाह", "en": "General guidance from ICAR / UP Agriculture Dept / Krishi Vigyan Kendras" },
+    "sourceUrl": "https://icar.org.in/",
+    "disclaimer": {
+      "hi": "यह जानकारी पूरे उत्तर प्रदेश के लिए आम सलाह है। पश्चिमी यूपी, बुंदेलखंड और पूर्वी यूपी में समय थोड़ा आगे-पीछे हो सकता है। बीज, खाद और बुवाई से पहले अपने कृषि विज्ञान केंद्र (KVK) या कृषि विभाग से ज़रूर पूछ लें।",
+      "en": "This is general guidance for all of Uttar Pradesh. Timings can shift a little between Western UP, Bundelkhand and Eastern UP. Before buying seed or sowing, please check with your local Krishi Vigyan Kendra (KVK) or Agriculture Department."
+    },
+    "monthRules": "sowMonths and harvestMonths use month numbers 1-12. If a month is in both lists, show a split cell (half green, half orange)."
+  },
+  "seasons": {
+    "rabi": { "hi": "रबी · सर्दी की फसल", "en": "Rabi · Winter crop" },
+    "kharif": { "hi": "खरीफ · बरसात की फसल", "en": "Kharif · Monsoon crop" },
+    "zaid": { "hi": "जायद · गर्मी की फसल", "en": "Zaid · Summer crop" },
+    "long": { "hi": "लंबी अवधि की फसल", "en": "Long-duration crop" }
+  },
+  "crops": [
+    {
+      "id": "wheat",
+      "season": "rabi",
+      "name": { "hi": "गेहूं", "en": "Wheat" },
+      "sowMonths": [11],
+      "harvestMonths": [3, 4],
+      "sowing": { "hi": "नवंबर में, खासकर 10–25 नवंबर। देर हो जाए तो दिसंबर तक, पर पैदावार घट सकती है।", "en": "In November, best between 10 and 25 November. If late, up to December, but yield may drop." },
+      "harvest": { "hi": "मार्च–अप्रैल", "en": "March–April" },
+      "varieties": ["HD 3386", "PBW 826", "HD 3406", "DBW 222", "DBW 187"],
+      "varietiesNote": { "hi": "देर से बुवाई के लिए अलग किस्में आती हैं, KVK से पूछें।", "en": "Different varieties are used for late sowing; ask your KVK." },
+      "yield": { "hi": "अच्छी देखभाल और सिंचाई में लगभग 45–55 क्विंटल/हेक्टेयर तक (औसत नहीं)", "en": "About 45–55 quintal/hectare with good care and irrigation (not a state average)" },
+      "advice": {
+        "hi": ["बीज का उपचार करके बोएं।", "पहली सिंचाई बुवाई के लगभग 21 दिन बाद करें।", "खाद मिट्टी की जांच के हिसाब से डालें।"],
+        "en": ["Treat the seed before sowing.", "Give the first irrigation about 21 days after sowing.", "Apply fertilizer as per soil test."]
+      },
+      "needsVerification": true
+    },
+    {
+      "id": "mustard",
+      "season": "rabi",
+      "name": { "hi": "सरसों", "en": "Mustard" },
+      "sowMonths": [10, 11],
+      "harvestMonths": [2, 3],
+      "sowing": { "hi": "अक्टूबर के दूसरे पखवाड़े से नवंबर के पहले पखवाड़े तक", "en": "From the second half of October to the first half of November" },
+      "harvest": { "hi": "फरवरी–मार्च", "en": "February–March" },
+      "varieties": ["Giriraj (DRMRIJ-31)", "RH 749", "NRCDR-2", "Varuna", "Pusa Bold"],
+      "varietiesNote": { "hi": "पूर्वी यूपी में वरुणा जैसी किस्में चलती हैं। अपने इलाके की किस्म KVK से पूछें।", "en": "Varieties like Varuna are common in Eastern UP. Ask your KVK for your area." },
+      "yield": { "hi": "लगभग 15–20 क्विंटल/हेक्टेयर तक (किस्म और देखभाल पर निर्भर)", "en": "About 15–20 quintal/hectare (depends on variety and care)" },
+      "advice": {
+        "hi": ["समय पर बुवाई करें, देर होने पर माहू (एफिड) कीट का खतरा बढ़ता है।", "फूल आने और फली बनने के समय खेत में नमी रखें।", "कीटनाशक KVK की सलाह से ही डालें।"],
+        "en": ["Sow on time; late sowing raises the risk of aphids.", "Keep the soil moist during flowering and pod formation.", "Use pesticide only on KVK advice."]
+      },
+      "needsVerification": true
+    },
+    {
+      "id": "gram",
+      "season": "rabi",
+      "name": { "hi": "चना", "en": "Gram (Chickpea)" },
+      "sowMonths": [10, 11],
+      "harvestMonths": [3, 4],
+      "sowing": { "hi": "25 अक्टूबर से 15 नवंबर तक", "en": "From 25 October to 15 November" },
+      "harvest": { "hi": "मार्च–अप्रैल", "en": "March–April" },
+      "varieties": ["Pusa 372", "JG 16", "KWR 108", "Radhey", "GNG 1581"],
+      "varietiesNote": { "hi": "बुंदेलखंड और पश्चिमी यूपी के लिए किस्में अलग हो सकती हैं।", "en": "Varieties may differ for Bundelkhand and Western UP." },
+      "yield": { "hi": "लगभग 18–22 क्विंटल/हेक्टेयर तक (अच्छी देखभाल में)", "en": "About 18–22 quintal/hectare with good care" },
+      "advice": {
+        "hi": ["बीज उपचार ज़रूर करें (उकठा और जड़ सड़न से बचाव)।", "ज़्यादा सिंचाई न करें; ज़रूरत हो तो फूल आने से पहले एक हल्की सिंचाई करें।", "फली छेदक कीट पर नज़र रखें।"],
+        "en": ["Treat the seed (protects against wilt and root rot).", "Avoid over-irrigation; if needed, one light irrigation before flowering.", "Watch for pod borer."]
+      },
+      "needsVerification": true
+    },
+    {
+      "id": "lentil",
+      "season": "rabi",
+      "name": { "hi": "मसूर", "en": "Lentil" },
+      "sowMonths": [10, 11],
+      "harvestMonths": [3],
+      "sowing": { "hi": "अक्टूबर के आखिर से नवंबर के मध्य तक", "en": "From late October to mid-November" },
+      "harvest": { "hi": "मार्च", "en": "March" },
+      "varieties": ["Malviya Vishwanath (HUL 57)", "PL 406", "PL 639", "KLS 218"],
+      "varietiesNote": { "hi": "", "en": "" },
+      "yield": { "hi": "लगभग 12–15 क्विंटल/हेक्टेयर तक", "en": "About 12–15 quintal/hectare" },
+      "advice": {
+        "hi": ["खेत में पानी न रुकने दें।", "राइज़ोबियम कल्चर से बीज उपचार करें, यूरिया ज़्यादा न डालें।", "नमी कम हो तो फली बनते समय एक हल्की सिंचाई करें।"],
+        "en": ["Do not let water stand in the field.", "Treat seed with Rhizobium culture; avoid too much urea.", "If soil is dry, give one light irrigation at pod stage."]
+      },
+      "needsVerification": true
+    },
+    {
+      "id": "barley",
+      "season": "rabi",
+      "name": { "hi": "जौ", "en": "Barley" },
+      "sowMonths": [11],
+      "harvestMonths": [3, 4],
+      "sowing": { "hi": "नवंबर के पहले से तीसरे सप्ताह तक", "en": "From the first to the third week of November" },
+      "harvest": { "hi": "मार्च–अप्रैल", "en": "March–April" },
+      "varieties": ["RD 2552", "RD 2035", "K 560 (Azad)"],
+      "varietiesNote": { "hi": "", "en": "" },
+      "yield": { "hi": "लगभग 35–45 क्विंटल/हेक्टेयर तक (सिंचित खेत में)", "en": "About 35–45 quintal/hectare in irrigated fields" },
+      "advice": {
+        "hi": ["कम पानी और कम उपजाऊ ज़मीन में भी हो जाती है।", "पहली सिंचाई बुवाई के लगभग 30 दिन बाद करें।", "बीज उपचार करके बोएं।"],
+        "en": ["Grows even with less water and poorer soil.", "Give the first irrigation about 30 days after sowing.", "Treat the seed before sowing."]
+      },
+      "needsVerification": true
+    },
+    {
+      "id": "potato",
+      "season": "rabi",
+      "name": { "hi": "आलू", "en": "Potato" },
+      "sowMonths": [10, 11],
+      "harvestMonths": [1, 2, 3],
+      "sowing": { "hi": "अक्टूबर के दूसरे सप्ताह से नवंबर के पहले सप्ताह तक (कंद लगाना)", "en": "From the second week of October to the first week of November (planting tubers)" },
+      "harvest": { "hi": "जनवरी–मार्च, किस्म के हिसाब से", "en": "January–March, depending on variety" },
+      "varieties": ["Kufri Pukhraj", "Kufri Bahar", "Kufri Jyoti", "Kufri Badshah", "Kufri Chipsona-1"],
+      "varietiesNote": { "hi": "चिप्स के लिए चिपसोना किस्में चलती हैं।", "en": "Chipsona varieties are used for chips." },
+      "yield": { "hi": "लगभग 250–350 क्विंटल/हेक्टेयर तक (किस्म के हिसाब से)", "en": "About 250–350 quintal/hectare (varies by variety)" },
+      "advice": {
+        "hi": ["बीज कंद रोगमुक्त और प्रमाणित लें।", "कोहरे या बादल वाले मौसम में झुलसा रोग पर नज़र रखें; दवा KVK की सलाह से डालें।", "खुदाई से 10–15 दिन पहले सिंचाई बंद कर दें।"],
+        "en": ["Use disease-free, certified seed tubers.", "Watch for blight in foggy or cloudy weather; spray only on KVK advice.", "Stop irrigation 10–15 days before digging."]
+      },
+      "needsVerification": true
+    },
+    {
+      "id": "paddy",
+      "season": "kharif",
+      "name": { "hi": "धान", "en": "Paddy (Rice)" },
+      "sowMonths": [5, 6, 7],
+      "harvestMonths": [10, 11],
+      "sowing": { "hi": "नर्सरी: मई के आखिर से जून। रोपाई: जून से जुलाई।", "en": "Nursery: late May to June. Transplanting: June to July." },
+      "harvest": { "hi": "अक्टूबर–नवंबर", "en": "October–November" },
+      "varieties": ["PR 126", "PR 114", "Sarjoo 52", "MTU 7029 (Swarna)", "Pusa Basmati 1121", "Pusa Basmati 1509", "Pusa Basmati 1718"],
+      "varietiesNote": { "hi": "बासमती और सामान्य धान की किस्में अलग होती हैं। इलाके के हिसाब से KVK से पूछें।", "en": "Basmati and non-basmati varieties differ. Ask your KVK for your area." },
+      "yield": { "hi": "सामान्य धान लगभग 50–60 और बासमती लगभग 40–45 क्विंटल/हेक्टेयर तक", "en": "About 50–60 quintal/hectare for regular paddy and 40–45 for basmati" },
+      "advice": {
+        "hi": ["रोपाई समय पर करें और खेत में ज़रूरत भर ही पानी रखें।", "बीज उपचार करें; झोंका और भूरा धब्बा रोग पर नज़र रखें।", "पराली न जलाएं, उसे खेत में मिला दें या सही जगह दें।"],
+        "en": ["Transplant on time and keep only the water the crop needs.", "Treat the seed; watch for blast and brown spot.", "Do not burn stubble; mix it into the soil or hand it over properly."]
+      },
+      "needsVerification": true
+    },
+    {
+      "id": "maize",
+      "season": "kharif",
+      "name": { "hi": "मक्का", "en": "Maize" },
+      "sowMonths": [6, 7],
+      "harvestMonths": [9, 10],
+      "sowing": { "hi": "जून के आखिर से जुलाई तक (बारिश आने पर)", "en": "From late June to July (once the rains start)" },
+      "harvest": { "hi": "सितंबर–अक्टूबर", "en": "September–October" },
+      "varieties": ["HQPM 1", "HQPM 5", "Vivek QPM 9"],
+      "varietiesNote": { "hi": "संकर (हाइब्रिड) बीज के लिए KVK या प्रमाणित बीज विक्रेता से पूछें।", "en": "For hybrid seed, ask your KVK or a certified seed dealer." },
+      "yield": { "hi": "लगभग 50–60 क्विंटल/हेक्टेयर तक (संकर किस्म, अच्छी देखभाल में)", "en": "About 50–60 quintal/hectare (hybrid, with good care)" },
+      "advice": {
+        "hi": ["खेत में पानी जमा न होने दें।", "बुवाई से पहले बीज उपचार करें।", "फॉल आर्मीवर्म कीट पर नज़र रखें; दवा KVK से पूछकर डालें।"],
+        "en": ["Do not let water stand in the field.", "Treat the seed before sowing.", "Watch for fall armyworm; spray only after asking your KVK."]
+      },
+      "needsVerification": true
+    },
+    {
+      "id": "bajra",
+      "season": "kharif",
+      "name": { "hi": "बाजरा", "en": "Pearl millet (Bajra)" },
+      "sowMonths": [6, 7],
+      "harvestMonths": [9, 10],
+      "sowing": { "hi": "जून के आखिर से जुलाई के मध्य तक", "en": "From late June to mid-July" },
+      "harvest": { "hi": "सितंबर–अक्टूबर", "en": "September–October" },
+      "varieties": ["HHB 67 Improved", "Pusa 322", "RHB 177"],
+      "varietiesNote": { "hi": "", "en": "" },
+      "yield": { "hi": "लगभग 25–30 क्विंटल/हेक्टेयर तक (संकर किस्म)", "en": "About 25–30 quintal/hectare (hybrid)" },
+      "advice": {
+        "hi": ["कम बारिश वाले इलाकों में भी अच्छी फसल देती है।", "खेत से पानी की निकासी रखें।", "बीज उपचार करें ताकि हरी बाली (डाउनी मिल्ड्यू) रोग न लगे।"],
+        "en": ["Does well even in low-rainfall areas.", "Keep the field well drained.", "Treat seed to prevent downy mildew."]
+      },
+      "needsVerification": true
+    },
+    {
+      "id": "arhar",
+      "season": "kharif",
+      "name": { "hi": "अरहर", "en": "Pigeon pea (Arhar)" },
+      "sowMonths": [6, 7],
+      "harvestMonths": [11, 12, 1],
+      "sowing": { "hi": "जून से जुलाई", "en": "June to July" },
+      "harvest": { "hi": "नवंबर से जनवरी, किस्म के हिसाब से", "en": "November to January, depending on variety" },
+      "varieties": ["UPAS 120", "Pusa 992", "Bahar", "Malviya Vikas (MA 6)"],
+      "varietiesNote": { "hi": "जल्दी और देर से पकने वाली किस्में अलग होती हैं।", "en": "Early and late-maturing varieties are different." },
+      "yield": { "hi": "लगभग 15–20 क्विंटल/हेक्टेयर तक", "en": "About 15–20 quintal/hectare" },
+      "advice": {
+        "hi": ["ऊंचे या ढलान वाले खेत चुनें; जलभराव से फसल खराब होती है।", "राइज़ोबियम कल्चर और फफूंदनाशक से बीज उपचार करें।", "फली छेदक कीट पर नज़र रखें।"],
+        "en": ["Choose raised or sloping fields; waterlogging damages the crop.", "Treat seed with Rhizobium culture and a fungicide.", "Watch for pod borer."]
+      },
+      "needsVerification": true
+    },
+    {
+      "id": "urad",
+      "season": "kharif",
+      "name": { "hi": "उड़द", "en": "Black gram (Urad)" },
+      "sowMonths": [7],
+      "harvestMonths": [9, 10],
+      "sowing": { "hi": "जुलाई (पहले से तीसरे सप्ताह तक)", "en": "July (first to third week)" },
+      "harvest": { "hi": "सितंबर–अक्टूबर", "en": "September–October" },
+      "varieties": ["Pant U 31", "Azad Urad 1", "Shekhar 2"],
+      "varietiesNote": { "hi": "पीला मोज़ेक रोग सहने वाली किस्म चुनें।", "en": "Choose a variety that resists yellow mosaic." },
+      "yield": { "hi": "लगभग 8–10 क्विंटल/हेक्टेयर तक", "en": "About 8–10 quintal/hectare" },
+      "advice": {
+        "hi": ["समय पर बुवाई करें।", "पीला मोज़ेक रोग (सफेद मक्खी से फैलता है) से बचाव के लिए सही किस्म लें।", "खेत में पानी न रुकने दें।"],
+        "en": ["Sow on time.", "Pick a suitable variety to avoid yellow mosaic (spread by whitefly).", "Do not let water stand in the field."]
+      },
+      "needsVerification": true
+    },
+    {
+      "id": "groundnut",
+      "season": "kharif",
+      "name": { "hi": "मूंगफली", "en": "Groundnut" },
+      "sowMonths": [6, 7],
+      "harvestMonths": [10, 11],
+      "sowing": { "hi": "जून के आखिर से जुलाई तक", "en": "From late June to July" },
+      "harvest": { "hi": "अक्टूबर–नवंबर", "en": "October–November" },
+      "varieties": ["TAG 24", "GG 20", "Kaushal"],
+      "varietiesNote": { "hi": "", "en": "" },
+      "yield": { "hi": "लगभग 20–25 क्विंटल/हेक्टेयर तक (फली)", "en": "About 20–25 quintal/hectare (pods)" },
+      "advice": {
+        "hi": ["हल्की और भुरभुरी मिट्टी में बोएं।", "फली बनते समय खेत में नमी रखें।", "जिप्सम फली बनने के समय डालें (KVK की सलाह से)।"],
+        "en": ["Sow in light, loose soil.", "Keep the soil moist while pods form.", "Apply gypsum at pod formation (on KVK advice)."]
+      },
+      "needsVerification": true
+    },
+    {
+      "id": "sesamum",
+      "season": "kharif",
+      "name": { "hi": "तिल", "en": "Sesame (Til)" },
+      "sowMonths": [7],
+      "harvestMonths": [9, 10],
+      "sowing": { "hi": "जुलाई", "en": "July" },
+      "harvest": { "hi": "सितंबर–अक्टूबर", "en": "September–October" },
+      "varieties": ["Shekhar", "Pragati", "T 78"],
+      "varietiesNote": { "hi": "", "en": "" },
+      "yield": { "hi": "लगभग 6–8 क्विंटल/हेक्टेयर तक", "en": "About 6–8 quintal/hectare" },
+      "advice": {
+        "hi": ["ज़्यादा पानी न दें, जलभराव से फसल खराब होती है।", "बीज बहुत बारीक होता है, इसे रेत में मिलाकर बोएं।", "कीट और रोग पर नज़र रखें।"],
+        "en": ["Avoid too much water; waterlogging damages the crop.", "The seed is very fine, so mix it with sand before sowing.", "Keep an eye out for pests and disease."]
+      },
+      "needsVerification": true
+    },
+    {
+      "id": "moong",
+      "season": "zaid",
+      "name": { "hi": "मूंग", "en": "Green gram (Moong)" },
+      "sowMonths": [3, 4],
+      "harvestMonths": [5, 6],
+      "sowing": { "hi": "मार्च–अप्रैल (गर्मी की मूंग)", "en": "March–April (summer moong)" },
+      "harvest": { "hi": "मई–जून", "en": "May–June" },
+      "varieties": ["Samrat", "Pusa Vishal", "IPM 2-3", "Narendra Moong 1"],
+      "varietiesNote": { "hi": "खरीफ में भी जुलाई में बो सकते हैं।", "en": "It can also be sown in July as a kharif crop." },
+      "yield": { "hi": "लगभग 8–10 क्विंटल/हेक्टेयर तक", "en": "About 8–10 quintal/hectare" },
+      "advice": {
+        "hi": ["गेहूं या आलू कटने के बाद खाली खेत में बो सकते हैं।", "2–3 सिंचाई काफी रहती हैं।", "पीला मोज़ेक रोग से बचाव करें।"],
+        "en": ["Can be sown in fields left empty after wheat or potato.", "Two to three irrigations are usually enough.", "Protect against yellow mosaic."]
+      },
+      "needsVerification": true
+    },
+    {
+      "id": "sugarcane",
+      "season": "long",
+      "name": { "hi": "गन्ना", "en": "Sugarcane" },
+      "sowMonths": [2, 3, 10],
+      "harvestMonths": [11, 12, 1, 2, 3, 4],
+      "sowing": { "hi": "बसंत: फरवरी–मार्च। शरद: अक्टूबर।", "en": "Spring: February–March. Autumn: October." },
+      "harvest": { "hi": "नवंबर से अप्रैल (चीनी मिल चलने का समय)", "en": "November to April (crushing season)" },
+      "varieties": ["Co 0118", "Co 15023", "CoLk 14201", "Co 0238"],
+      "varietiesNote": { "hi": "कुछ पुरानी किस्मों में लाल सड़न का खतरा रहता है। किस्म चुनने से पहले गन्ना विभाग से ताज़ा सलाह लें।", "en": "Some older varieties are prone to red rot. Check with the Cane Department before choosing." },
+      "yield": { "hi": "लगभग 800–1000 क्विंटल/हेक्टेयर तक (अच्छी देखभाल में)", "en": "About 800–1000 quintal/hectare with good care" },
+      "advice": {
+        "hi": ["बीज गन्ना रोगमुक्त लें और बुवाई से पहले उसका उपचार करें।", "लाल सड़न रोग से बचाव के लिए गन्ना विभाग की सलाह मानें।", "बुवाई के समय खेत में पर्याप्त नमी रखें।"],
+        "en": ["Use disease-free seed cane and treat it before planting.", "Follow Cane Department advice to avoid red rot.", "Keep enough moisture in the field at planting."]
+      },
+      "needsVerification": true
+    }
+  ]
+}

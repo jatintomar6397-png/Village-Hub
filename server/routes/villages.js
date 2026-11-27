@@ -3,7 +3,7 @@ const Village = require('../models/Village');
 const auth = require('../middleware/auth');
 const admin = require('../middleware/admin');
 const { getMongoConnected, JsonStore } = require('../config/db');
-const { supabaseAdmin, isConfigured, isAvailable } = require('../config/supabase');
+const { supabaseAdmin, getReadClient, isConfigured, isAdminAvailable } = require('../config/supabase');
 
 const router = express.Router();
 const villageStore = new JsonStore('villages');
@@ -15,17 +15,22 @@ const generateId = () => Date.now().toString(36) + Math.random().toString(36).sl
 router.get('/', async (req, res) => {
   try {
     const { district, status, search } = req.query;
+    const readClient = getReadClient();
+    const localCount = villageStore.getAll().length;
 
-    if (isConfigured && supabaseAdmin && isAvailable && isAvailable()) {
+    if (isConfigured && readClient) {
       try {
-        let query = supabaseAdmin.from('villages').select('*');
-        if (district) query = query.eq('district', district);
-        if (status) query = query.eq('status', status);
-        if (search) query = query.ilike('name', `%${search}%`);
+        const { count: totalSb } = await readClient.from('villages').select('*', { count: 'exact', head: true });
+        if (totalSb && !(totalSb <= 46 && localCount > 46)) {
+          let query = readClient.from('villages').select('*');
+          if (district) query = query.eq('district', district);
+          if (status) query = query.eq('status', status);
+          if (search) query = query.ilike('name', `%${search}%`);
 
-        const { data, error } = await query.order('id', { ascending: true });
-        if (!error && data && data.length > 0) {
-          return res.json({ success: true, data: data, count: data.length });
+          const { data, error } = await query.order('id', { ascending: true });
+          if (!error) {
+            return res.json({ success: true, data: data || [], count: (data || []).length });
+          }
         }
       } catch (sbErr) {
         console.warn('Supabase villages query failed, using local store fallback:', sbErr.message);
@@ -71,17 +76,22 @@ router.get('/', async (req, res) => {
 router.get('/:id', async (req, res) => {
   try {
     const { id } = req.params;
+    const readClient = getReadClient();
+    const localCount = villageStore.getAll().length;
 
-    if (isConfigured && supabaseAdmin && isAvailable && isAvailable()) {
+    if (isConfigured && readClient && (/^\d+$/.test(id) || id.length === 36)) {
       try {
-        const { data, error } = await supabaseAdmin
-          .from('villages')
-          .select('*')
-          .eq('id', id)
-          .maybeSingle();
+        const { count: totalSb } = await readClient.from('villages').select('*', { count: 'exact', head: true });
+        if (totalSb && !(totalSb <= 46 && localCount > 46)) {
+          const { data, error } = await readClient
+            .from('villages')
+            .select('*')
+            .eq('id', id)
+            .maybeSingle();
 
-        if (!error && data) {
-          return res.json({ success: true, data });
+          if (!error && data) {
+            return res.json({ success: true, data });
+          }
         }
       } catch (sbErr) {
         console.warn('Supabase village by ID failed, using local store fallback:', sbErr.message);
@@ -106,7 +116,7 @@ router.get('/:id', async (req, res) => {
 // POST /api/villages (admin only)
 router.post('/', [auth, admin], async (req, res) => {
   try {
-    if (isConfigured && supabaseAdmin && isAvailable && isAvailable()) {
+    if (isConfigured && supabaseAdmin && isAdminAvailable()) {
       const villageData = {
         name: req.body.name,
         district: req.body.district,
@@ -158,7 +168,7 @@ router.put('/:id', [auth, admin], async (req, res) => {
   try {
     const { id } = req.params;
 
-    if (isConfigured && supabaseAdmin && isAvailable && isAvailable()) {
+    if (isConfigured && supabaseAdmin && isAdminAvailable()) {
       const updateData = {};
       if (req.body.name !== undefined) updateData.name = req.body.name;
       if (req.body.district !== undefined) updateData.district = req.body.district;
@@ -211,7 +221,7 @@ router.delete('/:id', [auth, admin], async (req, res) => {
   try {
     const { id } = req.params;
 
-    if (isConfigured && supabaseAdmin && isAvailable && isAvailable()) {
+    if (isConfigured && supabaseAdmin && isAdminAvailable()) {
       const { data, error } = await supabaseAdmin
         .from('villages')
         .delete()

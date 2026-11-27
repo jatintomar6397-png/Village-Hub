@@ -11,11 +11,11 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
     <!-- Tabler Icons Webfont (Pinned) -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.22.0/tabler-icons.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.22.0/dist/tabler-icons.min.css">
     <!-- Main Stylesheet with Cache Busting -->
     <link rel="stylesheet" href="styles.css?v=5.0">
     <!-- Production Theme Overrides -->
-    <link rel="stylesheet" href="theme.css?v=1.0">
+    <link rel="stylesheet" href="theme.css?v=1.2">
     <style>
         svg { max-width: 24px !important; max-height: 24px !important; width: 24px !important; height: 24px !important; flex-shrink: 0 !important; }
         svg.search-icon { width: 20px !important; height: 20px !important; max-width: 20px !important; max-height: 20px !important; }
@@ -162,32 +162,32 @@
 
                     <div class="need-wizard-grid">
                         <div class="need-select-box" data-need="Water">
-                            <span class="need-select-icon"><i class="ti ti-droplet" style="font-size:1.6rem; color:var(--accent);"></i></span>
+                            <span class="need-select-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5C8.5 8 6 11.2 6 14.5a6 6 0 0 0 12 0c0-3.3-2.5-6.5-6-11z"/></svg></span>
                             <strong style="color: var(--text-primary); display: block; font-size: 0.95rem;" data-i18n="wizard_water">Clean Water & Sewage</strong>
                             <span style="font-size: 0.8rem; color: var(--text-muted);" data-i18n="wizard_water_sub">Tap connections, RO, Ponds</span>
                         </div>
                         <div class="need-select-box" data-need="Housing">
-                            <span class="need-select-icon"><i class="ti ti-home-heart" style="font-size:1.6rem; color:var(--accent);"></i></span>
+                            <span class="need-select-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-9"/><path d="M10 20v-5h4v5"/></svg></span>
                             <strong style="color: var(--text-primary); display: block; font-size: 0.95rem;" data-i18n="wizard_housing">Housing & Toilets</strong>
                             <span style="font-size: 0.8rem; color: var(--text-muted);" data-i18n="wizard_housing_sub">PMAY Pucca House & IHHL</span>
                         </div>
                         <div class="need-select-box" data-need="Farmers">
-                            <span class="need-select-icon"><i class="ti ti-plant" style="font-size:1.6rem; color:var(--accent);"></i></span>
+                            <span class="need-select-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20v-9"/><path d="M12 11c0-4 3-7 7-7 0 4-3 7-7 7z"/><path d="M12 13c0-3.5-2.8-6-6.5-6 0 3.5 2.8 6 6.5 6z"/></svg></span>
                             <strong style="color: var(--text-primary); display: block; font-size: 0.95rem;" data-i18n="wizard_farmers">Farmers & Agriculture</strong>
                             <span style="font-size: 0.8rem; color: var(--text-muted);" data-i18n="wizard_farmers_sub">₹6k/yr income & Kisan credit</span>
                         </div>
                         <div class="need-select-box" data-need="Solar">
-                            <span class="need-select-icon"><i class="ti ti-sun" style="font-size:1.6rem; color:var(--accent);"></i></span>
+                            <span class="need-select-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><line x1="12" y1="3" x2="12" y2="5.5"/><line x1="12" y1="18.5" x2="12" y2="21"/><line x1="3" y1="12" x2="5.5" y2="12"/><line x1="18.5" y1="12" x2="21" y2="12"/><line x1="5.6" y1="5.6" x2="7.4" y2="7.4"/><line x1="16.6" y1="16.6" x2="18.4" y2="18.4"/><line x1="5.6" y1="18.4" x2="7.4" y2="16.6"/><line x1="16.6" y1="7.4" x2="18.4" y2="5.6"/></svg></span>
                             <strong style="color: var(--text-primary); display: block; font-size: 0.95rem;" data-i18n="wizard_solar">Solar & Free Electricity</strong>
                             <span style="font-size: 0.8rem; color: var(--text-muted);" data-i18n="wizard_solar_sub">Rooftop Solar & KUSUM Pumps</span>
                         </div>
                         <div class="need-select-box" data-need="Employment">
-                            <span class="need-select-icon"><i class="ti ti-briefcase" style="font-size:1.6rem; color:var(--accent);"></i></span>
+                            <span class="need-select-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/><line x1="3" y1="12" x2="21" y2="12"/></svg></span>
                             <strong style="color: var(--text-primary); display: block; font-size: 0.95rem;" data-i18n="wizard_employment">Jobs & Artisan Loans</strong>
                             <span style="font-size: 0.8rem; color: var(--text-muted);" data-i18n="wizard_employment_sub">MGNREGA 100 days & Vishwakarma</span>
                         </div>
                         <div class="need-select-box" data-need="Health">
-                            <span class="need-select-icon"><i class="ti ti-stethoscope" style="font-size:1.6rem; color:var(--accent);"></i></span>
+                            <span class="need-select-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg></span>
                             <strong style="color: var(--text-primary); display: block; font-size: 0.95rem;" data-i18n="wizard_health">Health & Pension</strong>
                             <span style="font-size: 0.8rem; color: var(--text-muted);" data-i18n="wizard_health_sub">₹5 Lakh Ayushman card & Pension</span>
                         </div>

@@ -5,11 +5,10 @@
 const express = require('express');
 const auth = require('../middleware/auth');
 const admin = require('../middleware/admin');
-const { supabaseAdmin, isConfigured, isAvailable } = require('../config/supabase');
+const { supabaseAdmin, getReadClient, isConfigured, isAdminAvailable, isFallbackError } = require('../config/supabase');
 const { JsonStore } = require('../config/db');
 
 const router = express.Router();
-const isProduction = process.env.NODE_ENV === 'production';
 const pfStore = new JsonStore('panchayat_funds');
 
 const ALLOWED_FIELDS = ['gram_panchayat', 'block_name', 'district', 'financial_year',
@@ -23,13 +22,12 @@ const pickFields = (body) => {
     return data;
 };
 
-const isSchemaError = (err) => err && (err.code === 'PGRST205' || (err.message && err.message.includes('schema cache')));
-
 // GET /api/panchayat-funds — list all with filters
 router.get('/', async (req, res) => {
     try {
-        if (isConfigured && supabaseAdmin && isAvailable && isAvailable()) {
-            let query = supabaseAdmin.from('panchayat_funds').select('*');
+        const readClient = getReadClient();
+        if (isConfigured && readClient) {
+            let query = readClient.from('panchayat_funds').select('*');
             if (req.query.district) query = query.eq('district', req.query.district);
             if (req.query.block_name) query = query.eq('block_name', req.query.block_name);
             if (req.query.gram_panchayat) query = query.eq('gram_panchayat', req.query.gram_panchayat);
@@ -40,9 +38,16 @@ router.get('/', async (req, res) => {
             }
             const { data, error } = await query.order('id', { ascending: true });
             if (!error) {
-                return res.json({ success: true, data: data || [], count: (data || []).length });
+                if ((data && data.length > 0) || pfStore.getAll().length === 0) {
+                    return res.json({ success: true, data: data || [], count: (data || []).length });
+                }
+                const { count, error: countErr } = await readClient.from('panchayat_funds').select('*', { count: 'exact', head: true });
+                if (!countErr && count > 0) {
+                    return res.json({ success: true, data: [], count: 0 });
+                }
+            } else if (!isFallbackError(error)) {
+                throw error;
             }
-            if (!isSchemaError(error)) throw error;
         }
 
         // Fallback to JsonStore
@@ -66,13 +71,15 @@ router.get('/', async (req, res) => {
 router.get('/:id', async (req, res) => {
     try {
         const { id } = req.params;
-        if (isConfigured && supabaseAdmin && isAvailable && isAvailable()) {
-            const { data, error } = await supabaseAdmin.from('panchayat_funds').select('*').eq('id', id).maybeSingle();
-            if (!error) {
-                if (!data) return res.status(404).json({ success: false, message: 'Record not found' });
+        const readClient = getReadClient();
+        if (isConfigured && readClient) {
+            const { data, error } = await readClient.from('panchayat_funds').select('*').eq('id', id).maybeSingle();
+            if (!error && data) {
                 return res.json({ success: true, data });
             }
-            if (!isSchemaError(error)) throw error;
+            if (error && !isFallbackError(error) && error.code !== '22P02') {
+                throw error;
+            }
         }
 
         const item = pfStore.getById(id);
@@ -87,12 +94,12 @@ router.post('/', [auth, admin], async (req, res) => {
         const record = pickFields(req.body);
         if (req.user) record.updated_by = req.user.email || req.user.id;
 
-        if (isConfigured && supabaseAdmin && isAvailable && isAvailable()) {
+        if (isConfigured && supabaseAdmin && isAdminAvailable()) {
             const { data, error } = await supabaseAdmin.from('panchayat_funds').insert(record).select().single();
             if (!error) {
                 return res.status(201).json({ success: true, data });
             }
-            if (!isSchemaError(error)) throw error;
+            if (!isFallbackError(error)) throw error;
         }
 
         const created = pfStore.create(record);
@@ -113,12 +120,12 @@ router.post('/import', [auth, admin], async (req, res) => {
             return rec;
         });
 
-        if (isConfigured && supabaseAdmin && isAvailable && isAvailable()) {
+        if (isConfigured && supabaseAdmin && isAdminAvailable()) {
             const { data, error } = await supabaseAdmin.from('panchayat_funds').insert(sanitized).select();
             if (!error) {
                 return res.status(200).json({ success: true, data, imported: (data || []).length });
             }
-            if (!isSchemaError(error)) throw error;
+            if (!isFallbackError(error)) throw error;
         }
 
         const imported = sanitized.map(rec => {
@@ -137,13 +144,13 @@ router.put('/:id', [auth, admin], async (req, res) => {
         record.is_admin_edited = true;
         if (req.user) record.updated_by = req.user.email || req.user.id;
 
-        if (isConfigured && supabaseAdmin && isAvailable && isAvailable()) {
+        if (isConfigured && supabaseAdmin && isAdminAvailable()) {
             const { data, error } = await supabaseAdmin.from('panchayat_funds').update(record).eq('id', id).select().maybeSingle();
             if (!error) {
                 if (!data) return res.status(404).json({ success: false, message: 'Record not found' });
                 return res.json({ success: true, data });
             }
-            if (!isSchemaError(error)) throw error;
+            if (!isFallbackError(error) && error.code !== '22P02') throw error;
         }
 
         const updated = pfStore.update(id, record);
@@ -156,13 +163,13 @@ router.put('/:id', [auth, admin], async (req, res) => {
 router.delete('/:id', [auth, admin], async (req, res) => {
     try {
         const { id } = req.params;
-        if (isConfigured && supabaseAdmin && isAvailable && isAvailable()) {
+        if (isConfigured && supabaseAdmin && isAdminAvailable()) {
             const { data, error } = await supabaseAdmin.from('panchayat_funds').delete().eq('id', id).select();
             if (!error) {
                 if (!data || data.length === 0) return res.status(404).json({ success: false, message: 'Record not found' });
                 return res.json({ success: true, message: 'Record deleted' });
             }
-            if (!isSchemaError(error)) throw error;
+            if (!isFallbackError(error) && error.code !== '22P02') throw error;
         }
 
         const deleted = pfStore.delete(id);
@@ -175,14 +182,15 @@ router.delete('/:id', [auth, admin], async (req, res) => {
 router.get('/export/csv', [auth, admin], async (req, res) => {
     try {
         let records = [];
-        if (isConfigured && supabaseAdmin && isAvailable && isAvailable()) {
-            let query = supabaseAdmin.from('panchayat_funds').select('*');
+        const readClient = getReadClient();
+        if (isConfigured && readClient) {
+            let query = readClient.from('panchayat_funds').select('*');
             if (req.query.district) query = query.eq('district', req.query.district);
             if (req.query.financial_year) query = query.eq('financial_year', req.query.financial_year);
             const { data, error } = await query.order('id', { ascending: true });
             if (!error) {
                 records = data || [];
-            } else if (!isSchemaError(error)) {
+            } else if (!isFallbackError(error)) {
                 throw error;
             }
         }

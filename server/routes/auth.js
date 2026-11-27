@@ -4,7 +4,7 @@ const bcrypt = require('bcryptjs');
 const User = require('../models/User');
 const auth = require('../middleware/auth');
 const { getMongoConnected, JsonStore } = require('../config/db');
-const { supabaseAdmin, supabaseClient, isConfigured, isAvailable } = require('../config/supabase');
+const { supabaseAdmin, supabaseClient, isConfigured, isAvailable, isAdminAvailable } = require('../config/supabase');
 
 const router = express.Router();
 const userStore = new JsonStore('users');
@@ -29,7 +29,7 @@ router.post('/signup', async (req, res) => {
     }
 
     // 1. Supabase Mode
-    if (isConfigured && supabaseAdmin && isAvailable && isAvailable()) {
+    if (isConfigured && supabaseAdmin && isAdminAvailable()) {
       const { data: authData, error: authError } = await supabaseAdmin.auth.admin.createUser({
         email,
         password,
@@ -64,6 +64,35 @@ router.post('/signup', async (req, res) => {
           user: { id: authData.user.id, name, email, role: 'user' }
         }
       });
+    }
+
+    if (isConfigured && supabaseClient && isAvailable()) {
+      const { data: authData, error: authError } = await supabaseClient.auth.signUp({
+        email,
+        password,
+        options: { data: { name, role: 'user' } }
+      });
+
+      if (authError) {
+        if (authError.status === 429 || (authError.message && authError.message.toLowerCase().includes('rate'))) {
+          return res.status(429).json({ success: false, message: 'Too many requests, please try again shortly.' });
+        }
+        const msg = authError.message.includes('already registered') || authError.message.includes('already exists')
+          ? 'User already exists'
+          : authError.message;
+        return res.status(400).json({ success: false, message: msg });
+      }
+
+      if (authData && authData.user) {
+        const token = authData.session ? authData.session.access_token : generateToken(authData.user.id, 'user', email);
+        return res.status(201).json({
+          success: true,
+          data: {
+            token,
+            user: { id: authData.user.id, name, email, role: 'user' }
+          }
+        });
+      }
     }
 
     // Production check: do not silently fall back to local storage in production
@@ -154,7 +183,7 @@ router.post('/login', async (req, res) => {
       let role = userIsAdmin ? 'admin' : (authData.user.user_metadata?.role || 'user');
       let name = authData.user.user_metadata?.name || (userIsAdmin ? 'Village Hub Admin' : '');
 
-      if (supabaseAdmin) {
+      if (supabaseAdmin && isAdminAvailable()) {
         try {
           const { data: profile } = await supabaseAdmin
             .from('profiles')
@@ -256,7 +285,7 @@ router.get('/me', auth, async (req, res) => {
       });
     }
 
-    if (isConfigured && supabaseAdmin && isAvailable && isAvailable()) {
+    if (isConfigured && supabaseAdmin && isAdminAvailable()) {
       try {
         const { data: profile, error } = await supabaseAdmin
           .from('profiles')

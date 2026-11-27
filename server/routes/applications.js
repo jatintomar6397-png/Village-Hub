@@ -3,7 +3,7 @@ const Application = require('../models/Application');
 const auth = require('../middleware/auth');
 const admin = require('../middleware/admin');
 const { getMongoConnected, JsonStore } = require('../config/db');
-const { supabaseAdmin, isConfigured, isAvailable } = require('../config/supabase');
+const { supabaseAdmin, getReadClient, isConfigured, isAdminAvailable, isFallbackError } = require('../config/supabase');
 
 const router = express.Router();
 const appStore = new JsonStore('applications');
@@ -34,7 +34,8 @@ router.post('/', async (req, res) => {
       return res.status(400).json({ success: false, message: 'Name, email, and village are required' });
     }
 
-    if (isConfigured && supabaseAdmin && isAvailable && isAvailable()) {
+    const writeClient = isAdminAvailable() ? supabaseAdmin : getReadClient();
+    if (isConfigured && writeClient) {
       const insertData = {
         name,
         email,
@@ -45,14 +46,29 @@ router.post('/', async (req, res) => {
         status: 'Pending'
       };
 
-      const { data, error } = await supabaseAdmin
-        .from('applications')
-        .insert(insertData)
-        .select()
-        .single();
+      if (isAdminAvailable()) {
+        const { data, error } = await writeClient
+          .from('applications')
+          .insert(insertData)
+          .select()
+          .single();
 
-      if (error) throw error;
-      return res.status(201).json({ success: true, data: formatApplication(data) });
+        if (!error) return res.status(201).json({ success: true, data: formatApplication(data) });
+        if (!isFallbackError(error)) throw error;
+      } else {
+        // Anon role has INSERT policy on applications without SELECT permission
+        const { error } = await writeClient
+          .from('applications')
+          .insert(insertData);
+
+        if (!error) {
+          return res.status(201).json({
+            success: true,
+            data: formatApplication({ id: generateId(), ...insertData, created_at: new Date().toISOString() })
+          });
+        }
+        if (!isFallbackError(error)) throw error;
+      }
     }
 
     if (isProduction) {
@@ -85,7 +101,7 @@ router.post('/', async (req, res) => {
 // GET /api/applications (admin only)
 router.get('/', [auth, admin], async (req, res) => {
   try {
-    if (isConfigured && supabaseAdmin && isAvailable && isAvailable()) {
+    if (isConfigured && supabaseAdmin && isAdminAvailable()) {
       const { data, error } = await supabaseAdmin
         .from('applications')
         .select('*')
@@ -128,7 +144,7 @@ router.put('/:id/status', [auth, admin], async (req, res) => {
       return res.status(400).json({ success: false, message: 'Invalid application status' });
     }
 
-    if (isConfigured && supabaseAdmin && isAvailable && isAvailable()) {
+    if (isConfigured && supabaseAdmin && isAdminAvailable()) {
       const { data, error } = await supabaseAdmin
         .from('applications')
         .update({ status })
